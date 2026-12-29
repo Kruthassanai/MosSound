@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mos Sound — Pro Studio Mixer • 10-Band DSP Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       MOS SOUND — OBSIDIAN ANODIZED PRO STUDIO CONSOLE (ZERO-TAB SINGLE SCREEN)
+       Glass Bezel OLED Visualizer • 10-Band ISO EQ • Studio Mic • 4-Module FX Rack
+    ========================================================================= */
+    :root {
+      --bg-void: #070a0f;
+      --bg-chassis: #0c1118;
+      --bg-panel: #111722;
+      --bg-panel-hi: #161e2c;
+      --bg-inset: #080c12;
+      --border: #202a3b;
+      --border-hi: #32415c;
+
+      --text: #eef3fa;
+      --text-muted: #91a1bc;
+      --text-dim: #5d6c85;
+
+      --cyan: #22d3ee;
+      --teal: #14b8a6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --coral: #fb7185;
+      --violet: #8b5cf6;
+      --magenta: #e879f9;
+      --danger: #ef4444;
+
+      --bass-energy: 0; /* 0..1 live <120Hz energy from FFT */
+      --font-ui: 'Noto Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+      --font-head: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% -6%, rgba(34,211,238,0.09) 0%, transparent 38%),
+        radial-gradient(circle at 86% -8%, rgba(139,92,246,0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 108%, rgba(249,115,22,0.07) 0%, transparent 45%),
+        var(--bg-void);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.35;
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button, input, select { font-family: inherit; }
+    select { -webkit-user-select: text; user-select: text; }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Anodized App Shell */
+    .console-shell {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 100vh;
+    }
+
+    .panel {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(0,0,0,0.22) 100%),
+        var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top-color: var(--border-hi);
+      border-radius: 13px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    /* ================= BUTTONS & LED BADGES ================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 5px 10px; border-radius: 8px;
+      border: 1px solid #29354a; border-top-color: #3d4f6e;
+      background: linear-gradient(180deg, #1d2636 0%, #121824 100%);
+      color: var(--text); font-size: 11.5px; font-weight: 500;
+      cursor: pointer; transition: 0.14s ease; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .btn:hover { filter: brightness(1.16); border-color: #4f6488; }
+    .btn:active { transform: translateY(1px); }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn.xs { padding: 2.5px 6.5px; font-size: 10.5px; border-radius: 6px; }
+
+    .btn.on-cyan {
+      background: linear-gradient(180deg, #22d3ee, #0891b2);
+      border-color: #a5f3fc; color: #021d24; font-weight: 700;
+      box-shadow: 0 0 14px rgba(34,211,238,0.45);
+    }
+    .btn.on-emerald {
+      background: linear-gradient(180deg, #10b981, #059669);
+      border-color: #6ee7b7; color: #022015; font-weight: 700;
+      box-shadow: 0 0 14px rgba(16,185,129,0.45);
+    }
+    .btn.on-amber {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      border-color: #fed7aa; color: #240c00; font-weight: 700;
+      box-shadow: 0 0 14px rgba(249,115,22,0.5);
+    }
+    .btn.on-violet {
+      background: linear-gradient(180deg, #a78bfa, #7c3aed);
+      border-color: #ddd6fe; color: #fff; font-weight: 600;
+      box-shadow: 0 0 14px rgba(139,92,246,0.48);
+    }
+    .btn.on-magenta {
+      background: linear-gradient(180deg, #f0abfc, #c026d3);
+      border-color: #fae8ff; color: #230429; font-weight: 700;
+      box-shadow: 0 0 14px rgba(232,121,249,0.5);
+    }
+    .btn.on-red {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border-color: #fecaca; color: #fff; font-weight: 700;
+      box-shadow: 0 0 15px rgba(239,68,68,0.6);
+    }
+
+    .led-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #2f3b52; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+      display: inline-block; flex-shrink: 0;
+    }
+    .led-dot.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .led-dot.emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .led-dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .led-dot.violet { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+    .led-dot.red { background: var(--danger); box-shadow: 0 0 9px var(--danger); }
+    .led-dot.blink { animation: ledBlink 0.9s infinite; }
+    @keyframes ledBlink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 99px;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+      background: rgba(34,211,238,0.1); color: var(--cyan);
+      border: 1px solid rgba(34,211,238,0.28);
+      white-space: nowrap; letter-spacing: 0.3px;
+    }
+    .badge-pill.live { color: #34d399; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
+    .badge-pill.rec { color: #fca5a5; border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.16); }
+    .badge-pill.amber { color: #fde68a; border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.12); }
+
+    /* ================= 1. HEADER & SOURCE BAR ================= */
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; padding: 7px 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 52%, #e879f9 100%);
+      display: flex; align-items: center; justify-content: center; gap: 2.5px;
+      padding: 6px; box-shadow: 0 0 18px rgba(34,211,238,0.35);
+    }
+    .wave-b { width: 3.5px; border-radius: 3px; background: #070a0f; animation: wb 1.1s ease-in-out infinite; }
+    .wave-b:nth-child(1) { height: 36%; animation-delay: 0s; }
+    .wave-b:nth-child(2) { height: 86%; animation-delay: 0.16s; }
+    .wave-b:nth-child(3) { height: 100%; animation-delay: 0.32s; }
+    .wave-b:nth-child(4) { height: 64%; animation-delay: 0.2s; }
+    .wave-b:nth-child(5) { height: 40%; animation-delay: 0.42s; }
+    @keyframes wb { 0%,100%{transform:scaleY(0.45)} 50%{transform:scaleY(1)} }
+
+    .brand-name {
+      font-family: var(--font-head); font-size: 19px; font-weight: 700; line-height: 1.02;
+      background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 55%, #e879f9 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+    .source-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .local-strip {
+      display: none; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.08), rgba(34,211,238,0.06));
+      border: 1px solid rgba(34,211,238,0.28);
+    }
+    .local-strip.show { display: flex; flex-wrap: wrap; }
+    .track-title {
+      max-width: 240px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      font-size: 11.5px; color: #e2e8f0; font-weight: 600;
+    }
+
+    /* ================= MAIN WORKSPACE + RIGHT MASTER STRIP ================= */
+    .console-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (max-width: 1020px) {
+      .console-body { grid-template-columns: 1fr; }
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* ================= 2. MODERN OLED GLASS VISUALIZER ================= */
+    .oled-frame {
+      position: relative;
+      padding: 7px 9px 6px;
+      border-radius: 14px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 35%, rgba(0,0,0,0.45) 100%),
+        #070b11;
+      border: 1px solid #263349;
+      border-top-color: #3f5375;
+      box-shadow:
+        inset 0 2px 18px rgba(0,0,0,0.85),
+        0 0 calc(10px + var(--bass-energy) * 26px) rgba(34,211,238, calc(0.08 + var(--bass-energy) * 0.25)),
+        0 10px 26px rgba(0,0,0,0.52);
+      overflow: hidden;
+    }
+    .oled-frame::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(168deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 34%);
+    }
+    .oled-hud {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 5px; position: relative; z-index: 2;
+    }
+    .oled-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .beat-halo {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 99px;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      color: #fed7aa;
+      border: 1px solid rgba(249,115,22, calc(0.28 + var(--bass-energy) * 0.65));
+      background: rgba(249,115,22, calc(0.08 + var(--bass-energy) * 0.35));
+      box-shadow: 0 0 calc(var(--bass-energy) * 16px) rgba(249,115,22, calc(var(--bass-energy) * 0.7));
+    }
+    .oled-modes { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .oled-canvas-wrap {
+      position: relative; width: 100%; height: 158px;
+      border-radius: 9px; overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #0d1624 0%, #04070c 100%);
+      border: 1px solid #162133;
+    }
+    #oledCanvas { width: 100%; height: 100%; display: block; }
+
+    /* ================= 3A+3B. TONE + 10-BAND GRAPHIC EQ ROW ================= */
+    .mid-row {
+      display: grid;
+      grid-template-columns: 356px minmax(0, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 1180px) {
+      .mid-row { grid-template-columns: 1fr; }
+    }
+
+    .mod-pad { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .mod-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .mod-title {
+      font-family: var(--font-head); font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px; letter-spacing: 0.1px;
+    }
+    .mod-sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+
+    /* Super Bass Boost + 3-Band Tone */
+    .tone-panel {
+      background:
+        radial-gradient(circle at 50% 18%,
+          rgba(249,115,22, calc(0.11 + var(--bass-energy) * 0.28)) 0%,
+          rgba(232,121,249, calc(0.03 + var(--bass-energy) * 0.1)) 42%,
+          transparent 72%),
+        var(--bg-panel);
+      border-color: rgba(249,115,22,0.34);
+    }
+    .bass-hero-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 4px 8px; border-radius: 11px;
+      background: rgba(6,9,14,0.58); border: 1px solid rgba(249,115,22,0.22);
+    }
+    .bass-meta { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .tone3-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .tone-slot {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 4px; border-radius: 10px;
+      background: rgba(7,10,16,0.62); border: 1px solid #1e283a;
+    }
+    .preset-grid-6 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
+
+    /* 10-Band ISO Graphic EQ */
+    .eq10-panel { border-color: rgba(34,211,238,0.26); }
+    .eq10-stage {
+      position: relative; flex: 1; min-height: 184px;
+      background: linear-gradient(180deg, #060a10 0%, #0b111c 100%);
+      border: 1px solid #1c273b; border-radius: 10px;
+      padding: 8px 6px 6px 34px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 14px rgba(0,0,0,0.8);
+    }
+    #eqBgCanvas {
+      position: absolute; inset: 14px 6px 24px 34px;
+      width: calc(100% - 40px); height: calc(100% - 38px);
+      pointer-events: none;
+    }
+    .eq-db-axis {
+      position: absolute; left: 6px; top: 14px; bottom: 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);
+      pointer-events: none; text-align: right; width: 24px;
+    }
+    .eq10-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: repeat(10, 1fr);
+      height: 100%; align-items: stretch; gap: 2px;
+    }
+    .eq10-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 3px;
+    }
+    .eq10-val {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 600; color: var(--text-muted);
+      height: 13px; line-height: 13px;
+    }
+    .eq10-track-wrap {
+      position: relative; width: 26px; height: 122px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eq10-rail {
+      position: absolute; width: 4px; top: 4px; bottom: 4px;
+      border-radius: 99px; background: #141c2b; border: 1px solid #243046;
+      pointer-events: none;
+    }
+    .eq10-fill {
+      position: absolute; left: 50%; transform: translateX(-50%); width: 4px;
+      border-radius: 99px; pointer-events: none;
+      transition: background 0.12s;
+    }
+    .eq10-input {
+      -webkit-appearance: none; appearance: none;
+      position: relative; z-index: 3;
+      width: 118px; height: 22px; background: transparent;
+      transform: rotate(-90deg); cursor: ns-resize; outline: none;
+    }
+    .eq10-input::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 20px; border-radius: 4px;
+      background: linear-gradient(90deg, #0b121e 0%, #2a374e 30%, #e2e8f0 50%, #2a374e 70%, #0b121e 100%);
+      border: 1px solid #67e8f9;
+      box-shadow: 0 0 8px rgba(34,211,238,0.45), 0 2px 5px rgba(0,0,0,0.8);
+    }
+    .eq10-input::-moz-range-thumb {
+      width: 14px; height: 20px; border-radius: 4px;
+      background: linear-gradient(90deg, #0b121e 0%, #e2e8f0 50%, #0b121e 100%);
+      border: 1px solid #67e8f9;
+    }
+    .eq10-freq {
+      font-family: var(--font-mono); font-size: 9px; color: var(--text-muted);
+      height: 14px; line-height: 14px;
+    }
+    .eq-presets-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 5px;
+    }
+
+    /* ================= 3C. STUDIO MIC & DSP FX RACK ================= */
+    .bottom-rack {
+      display: grid;
+      grid-template-columns: 0.96fr 1.24fr;
+      gap: 8px;
+    }
+    @media (max-width: 1200px) {
+      .bottom-rack { grid-template-columns: 1fr; }
+    }
+
+    /* Studio Microphone Console */
+    .mic-console {
+      border-color: rgba(16,185,129,0.34);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16,185,129,0.09) 0%, transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(34,211,238,0.07) 0%, transparent 45%),
+        var(--bg-panel);
+    }
+    .mic-main-grid {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    .mic-meter-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 4px; padding: 6px 4px; border-radius: 9px;
+      background: var(--bg-inset); border: 1px solid #1e2a3c;
+    }
+    .mic-vu {
+      width: 16px; flex: 1; min-height: 112px;
+      display: flex; flex-direction: column-reverse; gap: 2px;
+      padding: 2px; border-radius: 4px; background: #0a0f18; border: 1px solid #1f2a3e;
+    }
+    .vu-seg { flex: 1; border-radius: 1.5px; background: #161f2e; }
+    .vu-seg.g { background: #10b981; box-shadow: 0 0 5px rgba(16,185,129,0.75); }
+    .vu-seg.a { background: #f59e0b; box-shadow: 0 0 5px rgba(245,158,11,0.8); }
+    .vu-seg.r { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.9); }
+    .vu-seg.pk { background: #fff !important; box-shadow: 0 0 7px #fff; }
+
+    .mic-controls-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .mic-top-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .select-input {
+      flex: 1; min-width: 130px; padding: 4.5px 8px; border-radius: 7px;
+      background: var(--bg-inset); color: var(--text);
+      border: 1px solid #28354b; font-size: 11px; outline: none;
+    }
+    .mic-subracks {
+      display: grid; grid-template-columns: 0.9fr 1.35fr; gap: 6px;
+    }
+    @media (max-width: 560px) { .mic-subracks { grid-template-columns: 1fr; } }
+    .sub-box {
+      padding: 6px 8px; border-radius: 9px;
+      background: rgba(6,10,16,0.62); border: 1px solid #1d293d;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .sub-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; color: var(--text-muted);
+    }
+    .knobs-inline { display: flex; align-items: center; justify-content: space-around; gap: 4px; }
+    .knob-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .knob-lbl { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); }
+
+    .vfx-pads {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    }
+    .vfx-pad {
+      padding: 5.5px 4px; border-radius: 8px; cursor: pointer;
+      border: 1px solid #26344b; background: linear-gradient(180deg, #172030, #0d131e);
+      color: var(--text-muted); font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: 0.14s ease;
+    }
+    .vfx-pad:hover { color: var(--text); border-color: #3f5578; }
+    .vfx-pad.active {
+      color: #022015; border-color: #6ee7b7;
+      background: linear-gradient(180deg, #34d399, #059669);
+      box-shadow: 0 0 12px rgba(16,185,129,0.5), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .mic-monitor-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; padding-top: 2px;
+      font-size: 10.5px; color: var(--text-muted);
+    }
+
+    /* DSP Music FX Rack (4 Modules) */
+    .fx-rack-panel {
+      border-color: rgba(139,92,246,0.34);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(139,92,246,0.09) 0%, transparent 45%),
+        radial-gradient(circle at 20% 100%, rgba(232,121,249,0.06) 0%, transparent 45%),
+        var(--bg-panel);
+    }
+    .fx-grid-4 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; flex: 1;
+    }
+    @media (max-width: 620px) { .fx-grid-4 { grid-template-columns: 1fr; } }
+
+    .fx-mod {
+      padding: 8px 9px; border-radius: 10px;
+      background: linear-gradient(180deg, rgba(16,22,34,0.92), rgba(7,10,16,0.95));
+      border: 1px solid #243046;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .fx-mod.active-violet { border-color: rgba(139,92,246,0.6); box-shadow: 0 0 16px rgba(139,92,246,0.16); }
+    .fx-mod.active-cyan { border-color: rgba(34,211,238,0.58); box-shadow: 0 0 16px rgba(34,211,238,0.14); }
+    .fx-mod.active-magenta { border-color: rgba(232,121,249,0.58); box-shadow: 0 0 16px rgba(232,121,249,0.14); }
+    .fx-mod.active-amber { border-color: rgba(245,158,11,0.6); box-shadow: 0 0 16px rgba(245,158,11,0.15); }
+
+    .fx-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .fx-name {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .room-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .tap-btn {
+      padding: 3px 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      border: 1px solid #354766; background: #141d2d; color: var(--cyan); cursor: pointer;
+    }
+    .tap-btn.flash { background: var(--cyan); color: #021d24; box-shadow: 0 0 12px var(--cyan); }
+
+    /* ================= 4. RIGHT FULL-HEIGHT MASTER OUTPUT STRIP ================= */
+    .master-strip {
+      padding: 10px 8px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #171e2b 0%, #0d121c 100%);
+      border: 1px solid #2c384f;
+      border-top-color: #4a5d80;
+      border-radius: 13px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .master-title {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 1px; color: #f8fafc;
+      padding: 3px 8px; border-radius: 6px;
+      background: #090d14; border: 1px solid #263247; width: 100%; text-align: center;
+    }
+    .master-fader-stage {
+      display: flex; align-items: stretch; justify-content: center; gap: 6px;
+      flex: 1; width: 100%; min-height: 290px;
+      background: #070b11; border: 1px solid #1d2738; border-radius: 10px;
+      padding: 10px 4px;
+      box-shadow: inset 0 2px 12px rgba(0,0,0,0.85);
+    }
+    .m-vu-col {
+      width: 11px; display: flex; flex-direction: column-reverse; gap: 2px;
+      background: #0b1019; border: 1px solid #1c2638; border-radius: 3px; padding: 1.5px;
+    }
+    .db-scale {
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 8.5px; color: var(--text-dim);
+      padding: 4px 0; text-align: right;
+    }
+    .m-fader-wrap {
+      position: relative; width: 32px; display: flex; align-items: center; justify-content: center;
+    }
+    .m-fader-slot {
+      position: absolute; width: 6px; top: 8px; bottom: 8px;
+      border-radius: 99px; background: #04060a; border: 1px solid #263247;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+    }
+    input[type="range"].m-fader {
+      -webkit-appearance: none; appearance: none;
+      width: 266px; height: 28px; background: transparent;
+      transform: rotate(-90deg); cursor: ns-resize; outline: none; z-index: 2;
+    }
+    input[type="range"].m-fader::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 22px; height: 30px; border-radius: 4px;
+      background: linear-gradient(90deg, #1a2232 0%, #64748b 18%, #e2e8f0 46%, #22d3ee 50%, #e2e8f0 54%, #64748b 82%, #1a2232 100%);
+      border: 1px solid #0f172a;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.9), 0 0 10px rgba(34,211,238,0.45);
+    }
+    .master-readout {
+      width: 100%; padding: 4px 6px; border-radius: 7px;
+      background: #060a10; border: 1px solid #202d42;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+      color: var(--cyan); text-align: center;
+      text-shadow: 0 0 10px rgba(34,211,238,0.5);
+    }
+    .clip-pill {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+      padding: 1.5px 6px; border-radius: 4px; width: 100%; text-align: center;
+      background: #141a26; color: var(--text-dim); border: 1px solid #243046;
+    }
+    .clip-pill.hot {
+      background: rgba(239,68,68,0.22); color: #fecaca; border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(239,68,68,0.75);
+    }
+    .gr-box {
+      width: 100%; padding: 5px 6px; border-radius: 8px;
+      background: #080c12; border: 1px solid #1e283b;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .gr-bar {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; height: 7px;
+    }
+    .gr-seg { border-radius: 1.5px; background: #192233; }
+    .gr-seg.on { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+
+    /* Shared Knob SVG */
+    .knob-wrap {
+      position: relative; display: grid; place-items: center;
+      cursor: ns-resize; touch-action: none; outline: none; border-radius: 50%;
+    }
+    .knob-wrap:focus-visible { box-shadow: 0 0 0 2px rgba(34,211,238,0.65); }
+    .knob-center {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .knob-val { font-family: var(--font-mono); font-weight: 700; line-height: 1.05; }
+    .knob-unit { font-family: var(--font-mono); font-size: 8px; color: var(--text-muted); margin-top: 1px; }
+
+    /* Horizontal slim slider */
+    input[type="range"].h-sl {
+      -webkit-appearance: none; appearance: none; height: 5px; border-radius: 99px;
+      background: #0a0f18; border: 1px solid #263349; outline: none; cursor: pointer;
+    }
+    input[type="range"].h-sl::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: linear-gradient(135deg, #a5f3fc, #0891b2); border: 1px solid #041016;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(14px);
+      max-width: 92vw; padding: 9px 16px; border-radius: 10px;
+      background: rgba(11,16,26,0.97); color: #f1f5f9;
+      border: 1px solid var(--cyan); font-size: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      z-index: 9999; opacity: 0; pointer-events: none; transition: 0.2s ease;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.warn { border-color: var(--amber); color: #fef3c7; }
+  </style>
+</head>
+<body>
+  <audio id="localAudioEl" crossorigin="anonymous" preload="metadata"></audio>
+  <video id="captureVideoEl" muted playsinline style="display:none;width:1px;height:1px;"></video>
+
+  <div class="console-shell">
+    <!-- ==================== 1. HEADER & AUDIO SOURCE BAR ==================== -->
+    <header class="panel top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <div class="wave-b"></div><div class="wave-b"></div><div class="wave-b"></div>
+          <div class="wave-b"></div><div class="wave-b"></div>
+        </div>
+        <div>
+          <div class="brand-name">Mos Sound</div>
+          <div class="brand-sub">
+            <span class="badge-pill">PRO STUDIO MIXER • 10-BAND DSP</span>
+            <span id="statusPill" class="badge-pill"><span id="statusDot" class="led-dot cyan"></span><span id="statusTxt">พร้อมใช้งาน</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="source-group">
+        <button id="btnDemo" class="btn">▶ เพลงเดโม</button>
+        <label class="btn" style="cursor:pointer;">
+          📂 เพลงจากเครื่อง
+          <input id="localFileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a" multiple hidden />
+        </label>
+        <button id="btnCapture" class="btn on-cyan">🖥️ ดึงเสียง YouTube / คอม</button>
+        <button id="btnRec" class="btn">
+          <span id="recLed" class="led-dot red"></span>
+          <span id="recTxt">● บันทึกเสียง</span>
+          <span id="recTime" class="mono">00:00</span>
+        </button>
+        <button id="btnStopAll" class="btn sm" title="หยุดเสียงทั้งหมด">⏹</button>
+      </div>
+    </header>
+
+    <!-- Local File Transport Strip (Auto-shown when local file is loaded) -->
+    <div id="localStrip" class="local-strip">
+      <span class="badge-pill live">ไฟล์เครื่อง</span>
+      <button id="btnPrev" class="btn xs">⏮</button>
+      <button id="btnPlayPause" class="btn xs on-cyan">▶</button>
+      <button id="btnNext" class="btn xs">⏭</button>
+      <button id="btnLoop" class="btn xs" title="เล่นวนซ้ำ">🔁 Loop</button>
+      <span id="trackName" class="track-title">ยังไม่ได้เลือกไฟล์</span>
+      <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:160px;">
+        <span id="curTime" class="mono" style="font-size:10px;color:var(--text-muted);">00:00</span>
+        <input id="seekBar" type="range" class="h-sl" style="flex:1;" min="0" max="100" step="0.1" value="0" />
+        <span id="durTime" class="mono" style="font-size:10px;color:var(--text-muted);">00:00</span>
+      </div>
+    </div>
+
+    <!-- ==================== CONSOLE BODY + FULL-HEIGHT MASTER STRIP ==================== -->
+    <div class="console-body">
+      <div class="left-stack">
+        <!-- ==================== 2. MODERN OLED GLASS VISUALIZER ==================== -->
+        <section class="oled-frame">
+          <div class="oled-hud">
+            <div class="oled-badges">
+              <span class="badge-pill">SR <span id="hudSr">48.0 kHz</span></span>
+              <span class="badge-pill">PEAK <span id="hudPeak">-∞ dBFS</span></span>
+              <span class="badge-pill">RMS <span id="hudRms">-∞ dBFS</span></span>
+              <span class="beat-halo"><span class="led-dot amber"></span>BEAT</span>
+            </div>
+            <div class="oled-modes">
+              <button class="btn xs viz-mode on-cyan" data-mode="spectrum">สเปกตรัม + เส้น EQ</button>
+              <button class="btn xs viz-mode" data-mode="wave">คลื่นเสียงนีออน</button>
+              <button class="btn xs viz-mode" data-mode="scope">สโคป & มิติเสียง</button>
+            </div>
+          </div>
+          <div class="oled-canvas-wrap">
+            <canvas id="oledCanvas"></canvas>
+          </div>
+        </section>
+
+        <!-- ==================== 3A & 3B. SUPER BASS + 3-BAND TONE & 10-BAND EQ ==================== -->
+        <section class="mid-row">
+          <!-- 3A: Super Bass Boost + 3-Band Tone -->
+          <div class="panel mod-pad tone-panel">
+            <div class="mod-head">
+              <div class="mod-title" style="color:#fed7aa;">🔥 บูสต์เบส & โทนหลัก <span class="mod-sub">BASS + 3-BAND</span></div>
+              <button id="btnResetTone" class="btn xs">↺ รีเซ็ต</button>
+            </div>
+
+            <div class="bass-hero-row">
+              <div id="knobBassBoost"></div>
+              <div class="bass-meta">
+                <div style="font-family:var(--font-head);font-size:12px;font-weight:700;color:#fdba74;">SUPER BASS BOOST</div>
+                <div class="mod-sub">0 ถึง +15 dB • LED เต้นตามเบสจริง</div>
+                <div style="display:flex;gap:4px;">
+                  <button id="btnSub45" class="btn xs bass-freq on-amber" data-hz="45" style="flex:1;">Sub 45Hz</button>
+                  <button id="btnPunch75" class="btn xs bass-freq" data-hz="75" style="flex:1;">Punch 75Hz</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tone3-grid">
+              <div class="tone-slot">
+                <div style="font-size:11px;font-weight:700;color:#fb923c;">เบส</div>
+                <div id="knobToneBass"></div>
+                <div class="mod-sub">100 Hz</div>
+              </div>
+              <div class="tone-slot">
+                <div style="font-size:11px;font-weight:700;color:#10b981;">กลาง</div>
+                <div id="knobToneMid"></div>
+                <div class="mod-sub">1 kHz</div>
+              </div>
+              <div class="tone-slot">
+                <div style="font-size:11px;font-weight:700;color:#22d3ee;">แหลม</div>
+                <div id="knobToneTreble"></div>
+                <div class="mod-sub">8 kHz</div>
+              </div>
+            </div>
+
+            <div class="preset-grid-6">
+              <button class="btn xs tone-preset on-cyan" data-tp="flat">ปกติ (Flat)</button>
+              <button class="btn xs tone-preset" data-tp="bass">เบสแน่น (Bass)</button>
+              <button class="btn xs tone-preset" data-tp="edm">คลับ/EDM</button>
+              <button class="btn xs tone-preset" data-tp="vocal">ร้องชัด (Vocal)</button>
+              <button class="btn xs tone-preset" data-tp="rock">ร็อก (Rock)</button>
+              <button class="btn xs tone-preset" data-tp="soft">ฟังสบาย (Soft)</button>
+            </div>
+          </div>
+
+          <!-- 3B: 10-Band ISO Graphic Equalizer -->
+          <div class="panel mod-pad eq10-panel">
+            <div class="mod-head">
+              <div class="mod-title" style="color:var(--cyan);">
+                <span id="eqLed" class="led-dot cyan"></span>
+                10-Band Graphic Equalizer <span class="mod-sub">ISO 31Hz — 16kHz (±12 dB)</span>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <button id="btnEqBypass" class="btn xs">Bypass EQ</button>
+                <button id="btnEqReset" class="btn xs">รีเซ็ต 0 dB</button>
+              </div>
+            </div>
+
+            <div class="eq10-stage">
+              <div class="eq-db-axis">
+                <span>+12</span><span>+6</span><span>0</span><span>-6</span><span>-12</span>
+              </div>
+              <canvas id="eqBgCanvas"></canvas>
+              <div id="eq10Grid" class="eq10-grid"></div>
+            </div>
+
+            <div class="eq-presets-bar">
+              <span class="mod-sub">พรีเซ็ต EQ ด่วน (ดับเบิลคลิกสไลด์เพื่อรีเซ็ตแบนด์):</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn xs eq-preset on-cyan" data-ep="flat">Flat</button>
+                <button class="btn xs eq-preset" data-ep="loudness">Loudness</button>
+                <button class="btn xs eq-preset" data-ep="pop">Pop</button>
+                <button class="btn xs eq-preset" data-ep="hiphop">Hip-Hop</button>
+                <button class="btn xs eq-preset" data-ep="jazz">Jazz</button>
+                <button class="btn xs eq-preset" data-ep="rock">Rock</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3C. STUDIO MIC CONSOLE + DSP FX RACK ==================== -->
+        <section class="bottom-rack">
+          <!-- Left: Studio Microphone Console -->
+          <div class="panel mod-pad mic-console">
+            <div class="mod-head">
+              <div class="mod-title" style="color:#6ee7b7;">
+                🎙️ หน้าไมโครโฟนสตูดิโอ
+              </div>
+              <span id="micAirPill" class="badge-pill"><span id="micAirDot" class="led-dot"></span><span id="micAirTxt">STANDBY</span></span>
+            </div>
+
+            <div class="mic-main-grid">
+              <!-- Vertical Live Mic Level Meter -->
+              <div class="mic-meter-col">
+                <span class="mod-sub" style="font-size:8.5px;">MIC</span>
+                <div id="micVu" class="mic-vu"></div>
+                <span id="micPeakTxt" class="mono" style="font-size:8px;color:var(--text-muted);">-∞</span>
+              </div>
+
+              <div class="mic-controls-col">
+                <div class="mic-top-row">
+                  <button id="btnMicPower" class="btn sm">🎤 เปิดไมค์</button>
+                  <select id="micSelect" class="select-input" title="เลือกไมค์ / VB-CABLE / BlackHole">
+                    <option value="">ไมโครโฟนเริ่มต้น (Default)</option>
+                  </select>
+                  <button id="btnLowCut" class="btn xs" title="ตัดเสียงฮัมต่ำกว่า 80Hz">Low-Cut 80Hz</button>
+                </div>
+
+                <div class="mic-subracks">
+                  <!-- Noise Gate & Gain -->
+                  <div class="sub-box">
+                    <div class="sub-head">
+                      <span>NOISE GATE</span>
+                      <span id="gateStatus" style="color:var(--text-dim);"><span id="gateDot" class="led-dot"></span> CLOSED</span>
+                    </div>
+                    <div class="knobs-inline">
+                      <div class="knob-col"><div id="knobMicGain"></div><span class="knob-lbl">Mic Gain</span></div>
+                      <div class="knob-col"><div id="knobGateThr"></div><span class="knob-lbl">Threshold</span></div>
+                    </div>
+                  </div>
+                  <!-- Comp / Presence / FX Send -->
+                  <div class="sub-box">
+                    <div class="sub-head">
+                      <span>VOCAL CHANNEL</span>
+                      <span style="color:var(--emerald);">DSP</span>
+                    </div>
+                    <div class="knobs-inline">
+                      <div class="knob-col"><div id="knobMicComp"></div><span class="knob-lbl">Comp</span></div>
+                      <div class="knob-col"><div id="knobMicPres"></div><span class="knob-lbl">Presence</span></div>
+                      <div class="knob-col"><div id="knobMicSend"></div><span class="knob-lbl">FX Send</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Voice FX Backlit Pads -->
+                <div class="vfx-pads">
+                  <button class="vfx-pad active" data-vfx="natural">ปกติ (Natural)</button>
+                  <button class="vfx-pad" data-vfx="studio">ร้องเพลง (Studio)</button>
+                  <button class="vfx-pad" data-vfx="karaoke">คาราโอเกะ</button>
+                  <button class="vfx-pad" data-vfx="radio">พอดแคสต์</button>
+                  <button class="vfx-pad" data-vfx="deep">เสียงทุ้ม (Deep)</button>
+                  <button class="vfx-pad" data-vfx="robot">โรบอต (Robot)</button>
+                </div>
+
+                <div class="mic-monitor-bar">
+                  <button id="btnMicMonitor" class="btn xs">🎧 Monitor (ออกลำโพง): OFF</button>
+                  <span style="color:#fbbf24;font-size:10px;">* แนะนำใส่หูฟังเมื่อเปิด Monitor เพื่อกันเสียงหอน</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 4-Module DSP Music FX Rack -->
+          <div class="panel mod-pad fx-rack-panel">
+            <div class="mod-head">
+              <div class="mod-title" style="color:#ddd6fe;">✨ แร็คเอฟเฟคเพลง <span class="mod-sub">DSP MUSIC FX RACK</span></div>
+              <span class="badge-pill" style="color:#d8b4fe;border-color:rgba(139,92,246,0.4);background:rgba(139,92,246,0.12);">4 STEREO MODULES</span>
+            </div>
+
+            <div class="fx-grid-4">
+              <!-- Module 1: Reverb -->
+              <div id="fxModRev" class="fx-mod active-violet">
+                <div class="fx-head">
+                  <div class="fx-name" style="color:#c4b5fd;"><span id="ledRev" class="led-dot violet"></span>1. REVERB</div>
+                  <button id="btnRevOn" class="btn xs on-violet">ON</button>
+                </div>
+                <div class="room-pills">
+                  <button class="btn xs room-btn on-violet" data-rm="room">Room</button>
+                  <button class="btn xs room-btn" data-rm="hall">Hall</button>
+                  <button class="btn xs room-btn" data-rm="plate">Plate</button>
+                  <button class="btn xs room-btn" data-rm="arena">Arena</button>
+                </div>
+                <div class="knobs-inline">
+                  <div class="knob-col"><div id="knobRevMix"></div><span class="knob-lbl">Mix</span></div>
+                  <div class="knob-col"><div id="knobRevDecay"></div><span class="knob-lbl">Decay</span></div>
+                  <div class="knob-col"><div id="knobRevDamp"></div><span class="knob-lbl">Tone</span></div>
+                </div>
+              </div>
+
+              <!-- Module 2: Ping-Pong Delay -->
+              <div id="fxModDly" class="fx-mod active-cyan">
+                <div class="fx-head">
+                  <div class="fx-name" style="color:var(--cyan);"><span id="ledDly" class="led-dot cyan"></span>2. PING-PONG DELAY</div>
+                  <div style="display:flex;gap:4px;">
+                    <button id="btnTap" class="tap-btn" title="เคาะเพื่อตั้งจังหวะหน่วงเวลา">TAP</button>
+                    <button id="btnDlyOn" class="btn xs on-cyan">ON</button>
+                  </div>
+                </div>
+                <div class="knobs-inline" style="margin-top:auto;">
+                  <div class="knob-col"><div id="knobDlyTime"></div><span class="knob-lbl">Time</span></div>
+                  <div class="knob-col"><div id="knobDlyFb"></div><span class="knob-lbl">Feedback</span></div>
+                  <div class="knob-col"><div id="knobDlyMix"></div><span class="knob-lbl">Mix</span></div>
+                </div>
+              </div>
+
+              <!-- Module 3: Chorus / Width -->
+              <div id="fxModCho" class="fx-mod active-magenta">
+                <div class="fx-head">
+                  <div class="fx-name" style="color:var(--magenta);"><span id="ledCho" class="led-dot" style="background:var(--magenta);box-shadow:0 0 8px var(--magenta);"></span>3. CHORUS / WIDTH</div>
+                  <button id="btnChoOn" class="btn xs on-magenta">ON</button>
+                </div>
+                <div class="knobs-inline" style="margin-top:auto;">
+                  <div class="knob-col"><div id="knobChoDepth"></div><span class="knob-lbl">Depth</span></div>
+                  <div class="knob-col"><div id="knobChoRate"></div><span class="knob-lbl">Rate</span></div>
+                  <div class="knob-col"><div id="knobChoMix"></div><span class="knob-lbl">Mix</span></div>
+                </div>
+              </div>
+
+              <!-- Module 4: Warmth & DJ Filter -->
+              <div id="fxModWarm" class="fx-mod active-amber">
+                <div class="fx-head">
+                  <div class="fx-name" style="color:#fcd34d;"><span id="ledWarm" class="led-dot amber"></span>4. WARMTH & DJ FILTER</div>
+                  <button id="btnWarmOn" class="btn xs on-amber">ON</button>
+                </div>
+                <div class="knobs-inline" style="margin-top:auto;">
+                  <div class="knob-col"><div id="knobDrive"></div><span class="knob-lbl">Warmth</span></div>
+                  <div class="knob-col"><div id="knobDjFilter"></div><span class="knob-lbl" id="djLbl">LPF · OFF · HPF</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== 4. RIGHT FULL-HEIGHT MASTER OUTPUT STRIP ==================== -->
+      <aside class="master-strip">
+        <div class="master-title">MASTER</div>
+        <div id="clipPill" class="clip-pill">CLIP</div>
+
+        <div class="master-fader-stage">
+          <div id="mVuL" class="m-vu-col"></div>
+          <div class="db-scale">
+            <span>+6</span><span>+3</span><span style="color:#67e8f9;font-weight:700;">0</span>
+            <span>-6</span><span>-12</span><span>-24</span><span>-48</span><span>-∞</span>
+          </div>
+          <div class="m-fader-wrap">
+            <div class="m-fader-slot"></div>
+            <input id="masterFader" type="range" class="m-fader" min="0" max="100" step="0.5" value="80" aria-label="Master Volume" />
+          </div>
+          <div id="mVuR" class="m-vu-col"></div>
+        </div>
+
+        <div id="masterDbReadout" class="master-readout">0.0 dB</div>
+
+        <div style="display:flex;gap:4px;width:100%;">
+          <button id="btnMasterZero" class="btn xs" style="flex:1;">0 dB</button>
+          <button id="btnMasterMute" class="btn xs" style="flex:1;">MUTE</button>
+        </div>
+
+        <div class="knob-col" style="padding:2px 0;">
+          <div id="knobMasterPan"></div>
+          <span class="knob-lbl">PAN (L — R)</span>
+        </div>
+
+        <div class="gr-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="mono" style="font-size:9px;font-weight:700;color:#fcd34d;">LIMITER</span>
+            <button id="btnLimiter" class="btn xs on-emerald" style="padding:1.5px 6px;font-size:9.5px;">ON</button>
+          </div>
+          <div id="grBar" class="gr-bar"></div>
+          <div id="grTxt" class="mono" style="font-size:8.5px;color:var(--text-muted);text-align:center;">GR 0.0 dB</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       CONSTANTS, PRESETS & STATE
+    ========================================================================= */
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const fmtTime = (s) => (!isFinite(s) || s < 0 ? '00:00' : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
+    const fmtDb = (v) => (v <= -58 ? '-∞ dB' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)} dB`);
+
+    const EQ10_BANDS = [
+      { f: 31, lbl: '31', type: 'lowshelf' },
+      { f: 62, lbl: '62', type: 'peaking' },
+      { f: 125, lbl: '125', type: 'peaking' },
+      { f: 250, lbl: '250', type: 'peaking' },
+      { f: 500, lbl: '500', type: 'peaking' },
+      { f: 1000, lbl: '1k', type: 'peaking' },
+      { f: 2000, lbl: '2k', type: 'peaking' },
+      { f: 4000, lbl: '4k', type: 'peaking' },
+      { f: 8000, lbl: '8k', type: 'peaking' },
+      { f: 16000, lbl: '16k', type: 'highshelf' },
+    ];
+
+    const EQ_PRESETS = {
+      flat:     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      loudness: [6, 5, 2, 0, -1, -1, 0, 2, 4, 5],
+      pop:      [2, 3, 2, 0, -1, 0, 2, 3, 3, 2],
+      hiphop:   [7, 6, 4, 1, -1, -1, 1, 2, 3, 4],
+      jazz:     [3, 2, 1, 2, -1, 0, 1, 2, 3, 4],
+      rock:     [5, 4, 2, -1, -2, -1, 2, 4, 5, 5],
+    };
+
+    const TONE_PRESETS = {
+      flat:  { bb: 0,  bbF: 45, b: 0,  m: 0,  t: 0,  eq: EQ_PRESETS.flat },
+      bass:  { bb: 10, bbF: 45, b: 5,  m: 0,  t: 2,  eq: [6, 5, 3, 1, 0, 0, 0, 1, 2, 2] },
+      edm:   { bb: 12, bbF: 75, b: 6,  m: -1, t: 5,  eq: [7, 6, 3, 0, -2, -1, 2, 4, 5, 6] },
+      vocal: { bb: 1,  bbF: 75, b: -2, m: 4,  t: 3,  eq: [-2, -2, -1, 0, 2, 4, 4, 3, 2, 1] },
+      rock:  { bb: 6,  bbF: 75, b: 4,  m: -2, t: 4,  eq: EQ_PRESETS.rock },
+      soft:  { bb: 3,  bbF: 45, b: 2,  m: 1,  t: -2, eq: [2, 2, 1, 1, 0, 0, -1, -2, -3, -4] },
+    };
+
+    const state = {
+      vizMode: 'spectrum', // spectrum | wave | scope
+      bassBoost: 5, bassFreq: 45,
+      toneBass: 0, toneMid: 0, toneTreble: 0,
+      eq: [...EQ_PRESETS.flat], eqBypass: false,
+      // Mic
+      micOn: false, micMonitor: false, micLowCut: false,
+      micGain: 100, gateThr: -48, micComp: 35, micPres: 2, micSend: 25,
+      voiceFx: 'natural',
+      // FX Rack
+      revOn: true, revRoom: 'hall', revMix: 18, revDecay: 2.2, revDamp: 55,
+      dlyOn: true, dlyTime: 320, dlyFb: 34, dlyMix: 0,
+      choOn: true, choDepth: 35, choRate: 1.2, choMix: 0,
+      warmOn: true, drive: 18, djFilter: 0,
+      // Master (slider 80 => 0.0 dB)
+      masterPos: 80, masterMute: false, masterPan: 0, limiterOn: true,
+    };
+
+    function posToDb(pos) {
+      if (pos <= 0.5) return -60;
+      if (pos >= 80) return ((pos - 80) / 20) * 6; // 0 to +6 dB
+      return ((pos - 80) / 80) * 48;               // -48 to 0 dB
+    }
+    const dbToGain = (db) => (db <= -58 ? 0 : Math.pow(10, db / 20));
+
+    let toastTimer = null;
+    function toast(msg, warn = false, ms = 3800) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('warn', warn);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function setStatus(txt, mode = 'idle') {
+      document.getElementById('statusTxt').textContent = txt;
+      const p = document.getElementById('statusPill');
+      const d = document.getElementById('statusDot');
+      p.className = 'badge-pill' + (mode === 'live' ? ' live' : mode === 'rec' ? ' rec' : '');
+      d.className = 'led-dot ' + (mode === 'live' ? 'emerald blink' : mode === 'rec' ? 'red blink' : 'cyan');
+    }
+
+    /* =========================================================================
+       REUSABLE SVG ROTARY KNOB COMPONENT
+    ========================================================================= */
+    function createKnob({ el, min, max, step = 1, value = 0, defVal = 0, size = 56, color = '#22d3ee', color2 = null, format = (v) => `${v}`, bipolar = false, onChange }) {
+      const r = 42, circ = 2 * Math.PI * r, sweep = 0.75 * circ;
+      const gid = 'g_' + Math.random().toString(36).slice(2, 8);
+      const wrap = document.createElement('div');
+      wrap.className = 'knob-wrap';
+      wrap.style.width = size + 'px';
+      wrap.style.height = size + 'px';
+      wrap.tabIndex = 0;
+      const stroke = color2 ? `url(#${gid})` : color;
+      const sw = size >= 78 ? 8.5 : 7.5;
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 110 110" width="${size}" height="${size}">
+          ${color2 ? `<defs><linearGradient id="${gid}" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>` : ''}
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="#1a2436" stroke-width="${sw}"
+            stroke-dasharray="${sweep} ${circ}" stroke-linecap="round" transform="rotate(135 55 55)" />
+          <circle class="ka" cx="55" cy="55" r="${r}" fill="none" stroke="${stroke}" stroke-width="${sw}"
+            stroke-dasharray="0 ${circ}" stroke-linecap="round" transform="rotate(135 55 55)" />
+          <circle cx="55" cy="55" r="${r - 10}" fill="#0c111b" stroke="#2d3b54" stroke-width="1.6" />
+          <line class="kn" x1="55" y1="55" x2="55" y2="${55 - (r - 13)}" stroke="${color2 || color}" stroke-width="${size >= 78 ? 3.4 : 2.6}" stroke-linecap="round" />
+        </svg>
+        <div class="knob-center">
+          <div class="knob-val" style="font-size:${size >= 82 ? 15 : size >= 58 ? 10.5 : 9}px;color:${color2 || color};text-shadow:0 0 8px ${color}66;"></div>
+        </div>
+      `;
+      el.appendChild(wrap);
+      const arc = wrap.querySelector('.ka');
+      const needle = wrap.querySelector('.kn');
+      const valEl = wrap.querySelector('.knob-val');
+      let cur = value;
+
+      function render(v) {
+        cur = clamp(Math.round(v / step) * step, min, max);
+        const norm = (cur - min) / (max - min);
+        needle.setAttribute('transform', `rotate(${-135 + norm * 270} 55 55)`);
+        if (bipolar) {
+          const mid = (0 - min) / (max - min);
+          arc.setAttribute('stroke-dasharray', `${Math.abs(norm - mid) * sweep} ${circ}`);
+          arc.setAttribute('stroke-dashoffset', `-${Math.min(norm, mid) * sweep}`);
+        } else {
+          arc.setAttribute('stroke-dasharray', `${norm * sweep} ${circ}`);
+          arc.setAttribute('stroke-dashoffset', '0');
+        }
+        valEl.textContent = format(cur);
+      }
+      render(value);
+
+      let drag = false, sy = 0, sv = 0;
+      wrap.addEventListener('pointerdown', (e) => { drag = true; sy = e.clientY; sv = cur; wrap.setPointerCapture(e.pointerId); });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        render(sv + ((sy - e.clientY) / 130) * (max - min));
+        onChange(cur);
+      });
+      wrap.addEventListener('pointerup', () => { drag = false; });
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        render(cur + (e.deltaY < 0 ? step : -step));
+        onChange(cur);
+      }, { passive: false });
+      wrap.addEventListener('dblclick', () => { render(defVal); onChange(cur); });
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); render(cur + step); onChange(cur); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); render(cur - step); onChange(cur); }
+      });
+      return { set: render, get: () => cur };
+    }
+
+    /* =========================================================================
+       WEB AUDIO API ENGINE
+    ========================================================================= */
+    let ctx = null;
+    const N = {};
+    let demoOn = false, demoTimer = null, demoStep = 0;
+    let pcOn = false, pcStream = null;
+    let micStream = null;
+    let recOn = false, mediaRec = null, recChunks = [], recTimer = null, recStart = 0;
+    const playlist = []; let trackIdx = -1;
+
+    const ramp = (p, v, tc = 0.016) => { if (ctx && p) p.setTargetAtTime(v, ctx.currentTime, tc); };
+
+    function makeWarmCurve(amt = 0.25) {
+      const k = 1 + amt * 6, n = 512, c = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        c[i] = Math.tanh(k * x) / Math.tanh(k);
+      }
+      return c;
+    }
+
+    function makeImpulse(sec = 2.0, decay = 2.5, damp = 0.5) {
+      const len = Math.max(100, Math.floor(ctx.sampleRate * sec));
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          lp = lp + (1 - damp * 0.65) * (white - lp);
+          d[i] = lp * Math.pow(1 - i / len, decay);
+        }
+      }
+      return buf;
+    }
+
+    function rebuildReverbIR() {
+      if (!ctx || !N.revConv) return;
+      const roomDecay = { room: 0.9, hall: 2.2, plate: 1.6, arena: 3.6 }[state.revRoom] || 2.2;
+      const sec = clamp(state.revDecay * (roomDecay / 2.2), 0.35, 4.5);
+      N.revConv.buffer = makeImpulse(sec, 2.2, state.revDamp / 100);
+    }
+
+    function ensureAudio() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC({ latencyHint: 'interactive' });
+        document.getElementById('hudSr').textContent = `${(ctx.sampleRate / 1000).toFixed(1)} kHz`;
+
+        // Music Bus
+        N.musicBus = ctx.createGain();
+        // Bass Boost
+        N.bbFilter = ctx.createBiquadFilter();
+        N.bbFilter.type = 'lowshelf';
+        N.bbFilter.frequency.value = state.bassFreq;
+        // 3-Band Tone
+        N.toneBass = ctx.createBiquadFilter(); N.toneBass.type = 'lowshelf'; N.toneBass.frequency.value = 100;
+        N.toneMid = ctx.createBiquadFilter(); N.toneMid.type = 'peaking'; N.toneMid.frequency.value = 1000; N.toneMid.Q.value = 1.0;
+        N.toneTreble = ctx.createBiquadFilter(); N.toneTreble.type = 'highshelf'; N.toneTreble.frequency.value = 8000;
+        // 10-Band ISO EQ with Bypass crossfade
+        N.eqIn = ctx.createGain();
+        N.eqDry = ctx.createGain();
+        N.eqWet = ctx.createGain();
+        N.eq10 = EQ10_BANDS.map((b) => {
+          const f = ctx.createBiquadFilter();
+          f.type = b.type; f.frequency.value = b.f;
+          if (b.type === 'peaking') f.Q.value = 1.4;
+          return f;
+        });
+        N.eqSum = ctx.createGain();
+
+        N.musicBus.connect(N.bbFilter);
+        N.bbFilter.connect(N.toneBass);
+        N.toneBass.connect(N.toneMid);
+        N.toneMid.connect(N.toneTreble);
+        N.toneTreble.connect(N.eqIn);
+        N.eqIn.connect(N.eqDry); N.eqDry.connect(N.eqSum);
+        let tail = N.eqIn;
+        N.eq10.forEach((f) => { tail.connect(f); tail = f; });
+        tail.connect(N.eqWet); N.eqWet.connect(N.eqSum);
+
+        // Warmth & DJ Filter (in series after EQ)
+        N.warmIn = ctx.createGain();
+        N.warmDry = ctx.createGain();
+        N.warmWet = ctx.createGain();
+        N.waveShaper = ctx.createWaveShaper(); N.waveShaper.curve = makeWarmCurve(0.2); N.waveShaper.oversample = '2x';
+        N.djLPF = ctx.createBiquadFilter(); N.djLPF.type = 'lowpass'; N.djLPF.frequency.value = 20000; N.djLPF.Q.value = 1.2;
+        N.djHPF = ctx.createBiquadFilter(); N.djHPF.type = 'highpass'; N.djHPF.frequency.value = 20; N.djHPF.Q.value = 1.2;
+        N.fxBus = ctx.createGain();
+
+        N.eqSum.connect(N.warmIn);
+        N.warmIn.connect(N.warmDry); N.warmDry.connect(N.djLPF);
+        N.warmIn.connect(N.waveShaper); N.waveShaper.connect(N.warmWet); N.warmWet.connect(N.djLPF);
+        N.djLPF.connect(N.djHPF);
+        N.djHPF.connect(N.fxBus);
+
+        // FX 1: Stereo Reverb
+        N.revConv = ctx.createConvolver();
+        N.revTone = ctx.createBiquadFilter(); N.revTone.type = 'lowpass'; N.revTone.frequency.value = 6500;
+        N.revMix = ctx.createGain();
+        N.fxBus.connect(N.revConv); N.revConv.connect(N.revTone); N.revTone.connect(N.revMix);
+        rebuildReverbIR();
+
+        // FX 2: Stereo Ping-Pong Delay
+        N.dlyL = ctx.createDelay(1.2); N.dlyR = ctx.createDelay(1.2);
+        N.dlyFbL = ctx.createGain(); N.dlyFbR = ctx.createGain();
+        N.dlyTone = ctx.createBiquadFilter(); N.dlyTone.type = 'lowpass'; N.dlyTone.frequency.value = 3400;
+        N.dlyPanL = ctx.createStereoPanner(); N.dlyPanL.pan.value = -0.85;
+        N.dlyPanR = ctx.createStereoPanner(); N.dlyPanR.pan.value = 0.85;
+        N.dlyMix = ctx.createGain();
+        N.fxBus.connect(N.dlyL);
+        N.dlyL.connect(N.dlyTone); N.dlyTone.connect(N.dlyFbL); N.dlyFbL.connect(N.dlyR);
+        N.dlyR.connect(N.dlyFbR); N.dlyFbR.connect(N.dlyL);
+        N.dlyL.connect(N.dlyPanL); N.dlyPanL.connect(N.dlyMix);
+        N.dlyR.connect(N.dlyPanR); N.dlyPanR.connect(N.dlyMix);
+
+        // FX 3: Modulated Stereo Chorus / Width
+        N.choDlyL = ctx.createDelay(0.1); N.choDlyR = ctx.createDelay(0.1);
+        N.choDlyL.delayTime.value = 0.015; N.choDlyR.delayTime.value = 0.022;
+        N.choLfo = ctx.createOscillator(); N.choLfo.type = 'sine'; N.choLfo.frequency.value = 1.2;
+        N.choDepthL = ctx.createGain(); N.choDepthR = ctx.createGain();
+        N.choPanL = ctx.createStereoPanner(); N.choPanL.pan.value = -0.7;
+        N.choPanR = ctx.createStereoPanner(); N.choPanR.pan.value = 0.7;
+        N.choMix = ctx.createGain();
+        N.choLfo.connect(N.choDepthL); N.choDepthL.connect(N.choDlyL.delayTime);
+        N.choLfo.connect(N.choDepthR); N.choDepthR.connect(N.choDlyR.delayTime);
+        N.choLfo.start();
+        N.fxBus.connect(N.choDlyL); N.choDlyL.connect(N.choPanL); N.choPanL.connect(N.choMix);
+        N.fxBus.connect(N.choDlyR); N.choDlyR.connect(N.choPanR); N.choPanR.connect(N.choMix);
+
+        // Studio Microphone Channel
+        N.micIn = ctx.createGain();
+        N.micLowCut = ctx.createBiquadFilter(); N.micLowCut.type = 'highpass'; N.micLowCut.frequency.value = 20;
+        N.micAnalyser = ctx.createAnalyser(); N.micAnalyser.fftSize = 256;
+        N.micGate = ctx.createGain(); N.micGate.gain.value = 0.01;
+        N.micComp = ctx.createDynamicsCompressor(); N.micComp.knee.value = 12;
+        N.micLow = ctx.createBiquadFilter(); N.micLow.type = 'lowshelf'; N.micLow.frequency.value = 180;
+        N.micPres = ctx.createBiquadFilter(); N.micPres.type = 'peaking'; N.micPres.frequency.value = 3400; N.micPres.Q.value = 1.1;
+        N.micRobotOsc = ctx.createOscillator(); N.micRobotOsc.frequency.value = 55; N.micRobotOsc.start();
+        N.micRobotGain = ctx.createGain(); N.micRobotGain.gain.value = 0;
+        N.micGain = ctx.createGain();
+        N.micSendGain = ctx.createGain();
+        N.micMonGain = ctx.createGain(); // Goes to live speakers only if Monitor ON
+        N.micRecGain = ctx.createGain(); // Always goes to recording
+
+        N.micIn.connect(N.micLowCut);
+        N.micLowCut.connect(N.micAnalyser);
+        N.micLowCut.connect(N.micGate);
+        N.micGate.connect(N.micComp);
+        N.micComp.connect(N.micLow);
+        N.micLow.connect(N.micPres);
+        N.micPres.connect(N.micGain);
+        N.micRobotOsc.connect(N.micRobotGain);
+        N.micRobotGain.connect(N.micGain.gain); // Subtle ring mod for Robot pad
+        N.micGain.connect(N.micSendGain); N.micSendGain.connect(N.revConv); N.micSendGain.connect(N.dlyL);
+        N.micGain.connect(N.micMonGain);
+        N.micGain.connect(N.micRecGain);
+
+        // Master Bus -> Pan -> Gain -> Limiter -> Output & Analysers
+        N.masterSum = ctx.createGain();
+        N.fxBus.connect(N.masterSum);
+        N.revMix.connect(N.masterSum);
+        N.dlyMix.connect(N.masterSum);
+        N.choMix.connect(N.masterSum);
+        N.micMonGain.connect(N.masterSum);
+
+        N.masterPan = ctx.createStereoPanner();
+        N.masterGain = ctx.createGain();
+        N.limiter = ctx.createDynamicsCompressor();
+        N.limiter.threshold.value = -1.0; N.limiter.knee.value = 4;
+        N.limiter.ratio.value = 20; N.limiter.attack.value = 0.002; N.limiter.release.value = 0.12;
+
+        N.fft = ctx.createAnalyser(); N.fft.fftSize = 2048; N.fft.smoothingTimeConstant = 0.8;
+        N.splitter = ctx.createChannelSplitter(2);
+        N.vuL = ctx.createAnalyser(); N.vuL.fftSize = 512;
+        N.vuR = ctx.createAnalyser(); N.vuR.fftSize = 512;
+        N.recDest = ctx.createMediaStreamDestination();
+
+        N.masterSum.connect(N.masterPan);
+        N.masterPan.connect(N.masterGain);
+        N.masterGain.connect(N.limiter);
+        N.limiter.connect(N.fft);
+        N.limiter.connect(N.splitter);
+        N.splitter.connect(N.vuL, 0);
+        N.splitter.connect(N.vuR, 1);
+        N.limiter.connect(N.recDest);
+        N.micRecGain.connect(N.recDest);
+        N.limiter.connect(ctx.destination);
+
+        // Local Audio Element
+        N.localSrc = ctx.createMediaElementSource(document.getElementById('localAudioEl'));
+        N.localSrc.connect(N.musicBus);
+
+        applyAudio();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+
+    function applyAudio() {
+      if (!ctx) return;
+      ramp(N.bbFilter.frequency, state.bassFreq, 0.025);
+      ramp(N.bbFilter.gain, state.bassBoost);
+      ramp(N.toneBass.gain, state.toneBass);
+      ramp(N.toneMid.gain, state.toneMid);
+      ramp(N.toneTreble.gain, state.toneTreble);
+
+      N.eq10.forEach((f, i) => ramp(f.gain, state.eq[i]));
+      ramp(N.eqDry.gain, state.eqBypass ? 1 : 0, 0.02);
+      ramp(N.eqWet.gain, state.eqBypass ? 0 : 1, 0.02);
+
+      // Warmth & DJ Filter
+      N.waveShaper.curve = makeWarmCurve(state.drive / 100);
+      ramp(N.warmDry.gain, state.warmOn ? 1 - (state.drive / 100) * 0.45 : 1);
+      ramp(N.warmWet.gain, state.warmOn ? (state.drive / 100) * 0.85 : 0);
+      if (state.warmOn && state.djFilter < -2) {
+        const lpf = 220 + Math.pow((state.djFilter + 100) / 100, 2.2) * 16000;
+        ramp(N.djLPF.frequency, clamp(lpf, 180, 20000), 0.03);
+        ramp(N.djHPF.frequency, 20, 0.03);
+      } else if (state.warmOn && state.djFilter > 2) {
+        const hpf = 40 + Math.pow(state.djFilter / 100, 2.1) * 5200;
+        ramp(N.djHPF.frequency, clamp(hpf, 20, 7000), 0.03);
+        ramp(N.djLPF.frequency, 20000, 0.03);
+      } else {
+        ramp(N.djLPF.frequency, 20000, 0.03);
+        ramp(N.djHPF.frequency, 20, 0.03);
+      }
+
+      // FX 1-3
+      ramp(N.revMix.gain, state.revOn ? (state.revMix / 100) * 0.9 : 0);
+      ramp(N.revTone.frequency, 1500 + (state.revDamp / 100) * 10500);
+      ramp(N.dlyL.delayTime, state.dlyTime / 1000, 0.04);
+      ramp(N.dlyR.delayTime, state.dlyTime / 1000, 0.04);
+      ramp(N.dlyFbL.gain, state.dlyFb / 100);
+      ramp(N.dlyFbR.gain, state.dlyFb / 100);
+      ramp(N.dlyMix.gain, state.dlyOn ? (state.dlyMix / 100) * 0.75 : 0);
+      ramp(N.choLfo.frequency, state.choRate, 0.04);
+      const dep = (state.choDepth / 100) * 0.008;
+      ramp(N.choDepthL.gain, dep);
+      ramp(N.choDepthR.gain, -dep);
+      ramp(N.choMix.gain, state.choOn ? (state.choMix / 100) * 0.7 : 0);
+
+      // Mic
+      ramp(N.micLowCut.frequency, state.micLowCut ? 80 : 20, 0.02);
+      ramp(N.micComp.threshold, -10 - (state.micComp / 100) * 28);
+      ramp(N.micComp.ratio, 1 + (state.micComp / 100) * 11);
+      ramp(N.micPres.gain, state.micPres);
+      ramp(N.micGain.gain, state.micGain / 100);
+      ramp(N.micSendGain.gain, state.micSend / 100);
+      ramp(N.micMonGain.gain, state.micMonitor ? 1 : 0);
+      ramp(N.micRecGain.gain, state.micMonitor ? 0 : 1);
+
+      // Voice FX
+      if (state.voiceFx === 'deep') { ramp(N.micLow.gain, 8); ramp(N.micRobotGain.gain, 0); }
+      else if (state.voiceFx === 'radio') { ramp(N.micLow.gain, -6); ramp(N.micPres.gain, Math.max(state.micPres, 6)); ramp(N.micRobotGain.gain, 0); }
+      else if (state.voiceFx === 'robot') { ramp(N.micLow.gain, 0); ramp(N.micRobotGain.gain, 0.48); }
+      else { ramp(N.micLow.gain, 0); ramp(N.micRobotGain.gain, 0); }
+
+      // Master
+      const mDb = posToDb(state.masterPos);
+      ramp(N.masterGain.gain, state.masterMute ? 0 : dbToGain(mDb));
+      ramp(N.masterPan.pan, state.masterPan / 100);
+      ramp(N.limiter.ratio, state.limiterOn ? 20 : 1);
+      ramp(N.limiter.threshold, state.limiterOn ? -1.0 : 0);
+
+      document.getElementById('masterDbReadout').textContent = state.masterMute ? 'MUTED' : fmtDb(mDb);
+    }
+
+    /* =========================================================================
+       DEMO DEEP-HOUSE SYNTHESIZER
+    ========================================================================= */
+    function tickDemo() {
+      if (!ctx || !demoOn) return;
+      const now = ctx.currentTime, s = demoStep % 16;
+      if (s % 4 === 0) { // Kick
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        g.gain.setValueAtTime(0.72, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        o.connect(g); g.connect(N.musicBus); o.start(now); o.stop(now + 0.36);
+      }
+      if (s === 4 || s === 12) { // Clap
+        const b = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.2);
+        const src = ctx.createBufferSource(); src.buffer = b;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1850;
+        const g = ctx.createGain(); g.gain.value = 0.25;
+        src.connect(bp); bp.connect(g); g.connect(N.musicBus); src.start(now);
+      }
+      if (s % 2 === 0) { // Hi-Hat
+        const b = ctx.createBuffer(1, ctx.sampleRate * 0.04, ctx.sampleRate);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+        const src = ctx.createBufferSource(); src.buffer = b;
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8400;
+        const g = ctx.createGain(); g.gain.value = s % 4 === 2 ? 0.14 : 0.06;
+        src.connect(hp); hp.connect(g); g.connect(N.musicBus); src.start(now);
+      }
+      // Sub-Bass
+      const bNotes = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42];
+      if (s % 2 === 0) {
+        const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = bNotes[(s / 2) % bNotes.length];
+        lp.type = 'lowpass'; lp.frequency.setValueAtTime(420, now); lp.frequency.exponentialRampToValueAtTime(110, now + 0.19);
+        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        o.connect(lp); lp.connect(g); g.connect(N.musicBus); o.start(now); o.stop(now + 0.24);
+      }
+      // Warm Pad + Arpeggio
+      if (s === 0 || s === 8) {
+        (s === 0 ? [220, 261.63, 329.63] : [196, 246.94, 293.66]).forEach((fr) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = fr;
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.05, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          o.connect(g); g.connect(N.musicBus); o.start(now); o.stop(now + 0.95);
+        });
+      }
+      if (s % 2 === 1) {
+        const arp = [440, 523.25, 659.25, 587.33];
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = arp[Math.floor(s / 2) % arp.length];
+        g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o.connect(g); g.connect(N.musicBus); o.start(now); o.stop(now + 0.17);
+      }
+      demoStep++;
+    }
+
+    function stopDemo() {
+      demoOn = false; clearInterval(demoTimer);
+      const b = document.getElementById('btnDemo');
+      b.classList.remove('on-emerald'); b.textContent = '▶ เพลงเดโม';
+    }
+    function toggleDemo() {
+      ensureAudio();
+      if (demoOn) { stopDemo(); setStatus('พร้อมใช้งาน'); return; }
+      demoOn = true; demoStep = 0; tickDemo(); demoTimer = setInterval(tickDemo, 125);
+      const b = document.getElementById('btnDemo');
+      b.classList.add('on-emerald'); b.textContent = '⏸ หยุดเดโม';
+      setStatus('กำลังเล่นเดโม', 'live');
+      toast('กำลังเล่นเพลงเดโม Deep-House — ทดลองปรับ EQ 10 แบนด์, เบส และเอฟเฟคได้ทันที!');
+    }
+
+    /* =========================================================================
+       CAPTURE YOUTUBE / SYSTEM AUDIO
+    ========================================================================= */
+    function stopCapture() {
+      if (pcStream) { pcStream.getTracks().forEach((t) => t.stop()); pcStream = null; }
+      if (N.pcSrc) { try { N.pcSrc.disconnect(); } catch (_) {} N.pcSrc = null; }
+      document.getElementById('captureVideoEl').srcObject = null;
+      pcOn = false;
+      const b = document.getElementById('btnCapture');
+      b.classList.remove('on-emerald'); b.classList.add('on-cyan');
+      b.textContent = '🖥️ ดึงเสียง YouTube / คอม';
+      if (!demoOn) setStatus('พร้อมใช้งาน');
+    }
+
+    async function toggleCapture() {
+      ensureAudio();
+      if (pcOn) { stopCapture(); return; }
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        toast('เบราว์เซอร์นี้ไม่รองรับการดึงเสียงแท็บ/คอม กรุณาใช้ Chrome หรือ Edge บนคอมพิวเตอร์', true, 5500);
+        return;
+      }
+      try {
+        const sup = navigator.mediaDevices.getSupportedConstraints ? navigator.mediaDevices.getSupportedConstraints() : {};
+        const constraints = {
+          video: true,
+          audio: {
+            echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+            ...(sup.suppressLocalAudioPlayback ? { suppressLocalAudioPlayback: true } : {}),
+            ...(sup.restrictOwnAudio ? { restrictOwnAudio: true } : {}),
+          },
+        };
+        let stream;
+        try { stream = await navigator.mediaDevices.getDisplayMedia(constraints); }
+        catch (_) { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); }
+        const tracks = stream.getAudioTracks();
+        if (!tracks.length) {
+          stream.getTracks().forEach((t) => t.stop());
+          toast('ลืมติ๊กแชร์เสียง! กรุณาเลือกแท็บ YouTube แล้วติ๊ก "Share tab audio / แชร์เสียงแท็บด้วย"', true, 5500);
+          return;
+        }
+        const vid = document.getElementById('captureVideoEl');
+        vid.srcObject = stream; vid.play().catch(() => {});
+        pcStream = stream;
+        if (N.pcSrc) { try { N.pcSrc.disconnect(); } catch (_) {} }
+        N.pcSrc = ctx.createMediaStreamSource(stream);
+        N.pcSrc.connect(N.musicBus);
+        pcOn = true; tracks[0].onended = stopCapture;
+        const b = document.getElementById('btnCapture');
+        b.classList.remove('on-cyan'); b.classList.add('on-emerald');
+        b.textContent = '⏹ หยุดดึงเสียง';
+        setStatus('กำลังดึงเสียง YouTube-คอม', 'live');
+        toast('ดึงเสียง YouTube / คอม สำเร็จ! สัญญาณกำลังวิ่งผ่าน EQ 10 แบนด์และเอฟเฟคแล้ว');
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || /policy|permission/i.test(err.message || ''))) {
+          toast('ถูกบล็อกสิทธิ์การดึงเสียง (อาจเกิดในหน้า Preview iframe) กรุณาดาวน์โหลดไฟล์ HTML เปิดใน Chrome / Edge', true, 6000);
+        } else {
+          toast('ยกเลิกการดึงเสียง: ' + (err.message || err.name), true);
+        }
+      }
+    }
+
+    /* =========================================================================
+       MICROPHONE & RECORDING
+    ========================================================================= */
+    async function refreshMics() {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const sel = document.getElementById('micSelect'), prev = sel.value;
+      sel.innerHTML = '';
+      devs.filter((d) => d.kind === 'audioinput').forEach((d, i) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId; o.textContent = d.label || `ไมโครโฟน / Input ${i + 1}`;
+        sel.appendChild(o);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    async function toggleMic() {
+      ensureAudio();
+      const btn = document.getElementById('btnMicPower');
+      if (state.micOn) {
+        if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+        state.micOn = false; btn.classList.remove('on-emerald'); btn.textContent = '🎤 เปิดไมค์';
+        document.getElementById('micAirTxt').textContent = 'STANDBY';
+        document.getElementById('micAirDot').className = 'led-dot';
+        document.getElementById('micAirPill').className = 'badge-pill';
+        return;
+      }
+      try {
+        const devId = document.getElementById('micSelect').value;
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { deviceId: devId ? { exact: devId } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        });
+        if (N.micSrc) { try { N.micSrc.disconnect(); } catch (_) {} }
+        N.micSrc = ctx.createMediaStreamSource(micStream);
+        N.micSrc.connect(N.micIn);
+        state.micOn = true; btn.classList.add('on-emerald'); btn.textContent = '⏹ ปิดไมค์';
+        document.getElementById('micAirTxt').textContent = 'ON AIR';
+        document.getElementById('micAirDot').className = 'led-dot emerald blink';
+        document.getElementById('micAirPill').className = 'badge-pill live';
+        await refreshMics();
+        toast('เปิดไมโครโฟนสตูดิโอแล้ว — Monitor ถูกปิดไว้เพื่อป้องกันเสียงหอน');
+      } catch (err) {
+        toast('เปิดไมค์ไม่สำเร็จ: ' + (err.message || err.name), true);
+      }
+    }
+
+    function toggleRec() {
+      ensureAudio();
+      const btn = document.getElementById('btnRec');
+      const txt = document.getElementById('recTxt');
+      if (!recOn) {
+        recChunks = [];
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+        mediaRec = new MediaRecorder(N.recDest.stream, mime ? { mimeType: mime } : undefined);
+        mediaRec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+        mediaRec.onstop = () => {
+          const blob = new Blob(recChunks, { type: mediaRec.mimeType || 'audio/webm' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `MosSound-Mix-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.webm`;
+          a.click();
+          toast('บันทึกเสียงเสร็จแล้ว! กำลังดาวน์โหลดไฟล์ .webm');
+        };
+        mediaRec.start(); recOn = true; recStart = Date.now();
+        btn.classList.add('on-red'); txt.textContent = '■ หยุดบันทึก';
+        document.getElementById('recLed').classList.add('blink');
+        setStatus('กำลังบันทึกเสียง...', 'rec');
+        recTimer = setInterval(() => { document.getElementById('recTime').textContent = fmtTime((Date.now() - recStart) / 1000); }, 500);
+      } else {
+        mediaRec.stop(); recOn = false; clearInterval(recTimer);
+        btn.classList.remove('on-red'); txt.textContent = '● บันทึกเสียง';
+        document.getElementById('recLed').classList.remove('blink');
+        setStatus(demoOn ? 'กำลังเล่นเดโม' : pcOn ? 'กำลังดึงเสียง YouTube-คอม' : 'พร้อมใช้งาน', demoOn || pcOn ? 'live' : 'idle');
+      }
+    }
+
+    /* =========================================================================
+       BUILD ALL KNOBS, 10-BAND EQ, VU METERS & GR BAR
+    ========================================================================= */
+    const kBassBoost = createKnob({
+      el: document.getElementById('knobBassBoost'), min: 0, max: 15, step: 0.5, value: state.bassBoost, defVal: 5, size: 84,
+      color: '#f97316', color2: '#e879f9', format: (v) => `+${v.toFixed(1)}`,
+      onChange: (v) => { ensureAudio(); state.bassBoost = v; applyAudio(); },
+    });
+    const kToneBass = createKnob({
+      el: document.getElementById('knobToneBass'), min: -12, max: 12, step: 0.5, value: 0, defVal: 0, size: 64,
+      color: '#fb923c', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(0)}`, bipolar: true,
+      onChange: (v) => { ensureAudio(); state.toneBass = v; applyAudio(); },
+    });
+    const kToneMid = createKnob({
+      el: document.getElementById('knobToneMid'), min: -12, max: 12, step: 0.5, value: 0, defVal: 0, size: 64,
+      color: '#10b981', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(0)}`, bipolar: true,
+      onChange: (v) => { ensureAudio(); state.toneMid = v; applyAudio(); },
+    });
+    const kToneTreble = createKnob({
+      el: document.getElementById('knobToneTreble'), min: -12, max: 12, step: 0.5, value: 0, defVal: 0, size: 64,
+      color: '#22d3ee', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(0)}`, bipolar: true,
+      onChange: (v) => { ensureAudio(); state.toneTreble = v; applyAudio(); },
+    });
+
+    // Mic Knobs
+    createKnob({ el: document.getElementById('knobMicGain'), min: 0, max: 200, step: 1, value: state.micGain, defVal: 100, size: 48, color: '#10b981', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.micGain = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobGateThr'), min: -70, max: -15, step: 1, value: state.gateThr, defVal: -48, size: 48, color: '#f59e0b', format: (v) => `${v}`, onChange: (v) => { ensureAudio(); state.gateThr = v; } });
+    createKnob({ el: document.getElementById('knobMicComp'), min: 0, max: 100, step: 1, value: state.micComp, defVal: 35, size: 48, color: '#22d3ee', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.micComp = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobMicPres'), min: -6, max: 10, step: 0.5, value: state.micPres, defVal: 2, size: 48, color: '#34d399', format: (v) => `${v > 0 ? '+' : ''}${v}`, bipolar: true, onChange: (v) => { ensureAudio(); state.micPres = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobMicSend'), min: 0, max: 100, step: 1, value: state.micSend, defVal: 25, size: 48, color: '#a78bfa', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.micSend = v; applyAudio(); } });
+
+    // FX Rack Knobs
+    createKnob({ el: document.getElementById('knobRevMix'), min: 0, max: 100, step: 1, value: state.revMix, defVal: 18, size: 52, color: '#a78bfa', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.revMix = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobRevDecay'), min: 0.4, max: 4.5, step: 0.1, value: state.revDecay, defVal: 2.2, size: 52, color: '#8b5cf6', format: (v) => `${v.toFixed(1)}s`, onChange: (v) => { ensureAudio(); state.revDecay = v; rebuildReverbIR(); } });
+    createKnob({ el: document.getElementById('knobRevDamp'), min: 0, max: 100, step: 1, value: state.revDamp, defVal: 55, size: 52, color: '#c4b5fd', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.revDamp = v; applyAudio(); } });
+
+    const kDlyTime = createKnob({ el: document.getElementById('knobDlyTime'), min: 60, max: 850, step: 5, value: state.dlyTime, defVal: 320, size: 52, color: '#22d3ee', format: (v) => `${v}ms`, onChange: (v) => { ensureAudio(); state.dlyTime = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobDlyFb'), min: 0, max: 78, step: 1, value: state.dlyFb, defVal: 34, size: 52, color: '#14b8a6', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.dlyFb = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobDlyMix'), min: 0, max: 100, step: 1, value: state.dlyMix, defVal: 0, size: 52, color: '#67e8f9', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.dlyMix = v; applyAudio(); } });
+
+    createKnob({ el: document.getElementById('knobChoDepth'), min: 0, max: 100, step: 1, value: state.choDepth, defVal: 35, size: 52, color: '#e879f9', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.choDepth = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobChoRate'), min: 0.2, max: 5.0, step: 0.1, value: state.choRate, defVal: 1.2, size: 52, color: '#f0abfc', format: (v) => `${v.toFixed(1)}Hz`, onChange: (v) => { ensureAudio(); state.choRate = v; applyAudio(); } });
+    createKnob({ el: document.getElementById('knobChoMix'), min: 0, max: 100, step: 1, value: state.choMix, defVal: 0, size: 52, color: '#d946ef', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.choMix = v; applyAudio(); } });
+
+    createKnob({ el: document.getElementById('knobDrive'), min: 0, max: 100, step: 1, value: state.drive, defVal: 18, size: 54, color: '#f59e0b', format: (v) => `${v}%`, onChange: (v) => { ensureAudio(); state.drive = v; applyAudio(); } });
+    createKnob({
+      el: document.getElementById('knobDjFilter'), min: -100, max: 100, step: 1, value: 0, defVal: 0, size: 54, color: '#fb923c', color2: '#22d3ee', bipolar: true,
+      format: (v) => (Math.abs(v) <= 2 ? 'OFF' : v < 0 ? `L${Math.abs(v)}` : `H${v}`),
+      onChange: (v) => {
+        ensureAudio(); state.djFilter = v; applyAudio();
+        document.getElementById('djLbl').textContent = Math.abs(v) <= 2 ? 'LPF · OFF · HPF' : v < 0 ? 'LPF ใต้น้ำ' : 'HPF โปร่ง';
+      },
+    });
+
+    // Master Pan
+    createKnob({
+      el: document.getElementById('knobMasterPan'), min: -100, max: 100, step: 1, value: 0, defVal: 0, size: 46, color: '#22d3ee', bipolar: true,
+      format: (v) => (v === 0 ? 'C' : v < 0 ? `L${Math.abs(v)}` : `R${v}`),
+      onChange: (v) => { ensureAudio(); state.masterPan = v; applyAudio(); },
+    });
+
+    // 10-Band EQ Sliders
+    const eq10Grid = document.getElementById('eq10Grid');
+    const eqInputs = [], eqVals = [], eqFills = [];
+    EQ10_BANDS.forEach((b, i) => {
+      const col = document.createElement('div'); col.className = 'eq10-col';
+      const val = document.createElement('div'); val.className = 'eq10-val'; val.textContent = '0.0';
+      const wrap = document.createElement('div'); wrap.className = 'eq10-track-wrap';
+      const rail = document.createElement('div'); rail.className = 'eq10-rail';
+      const fill = document.createElement('div'); fill.className = 'eq10-fill';
+      const inp = document.createElement('input');
+      inp.type = 'range'; inp.className = 'eq10-input'; inp.min = -12; inp.max = 12; inp.step = 0.5; inp.value = 0;
+      const lbl = document.createElement('div'); lbl.className = 'eq10-freq'; lbl.textContent = b.lbl;
+
+      const syncOne = () => {
+        const v = +inp.value;
+        state.eq[i] = v;
+        val.textContent = v === 0 ? '0.0' : `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
+        val.style.color = v > 0 ? '#67e8f9' : v < 0 ? '#fda4af' : 'var(--text-muted)';
+        const pct = (Math.abs(v) / 12) * 46;
+        if (v >= 0) {
+          fill.style.bottom = '50%'; fill.style.top = 'auto'; fill.style.height = `${pct}%`;
+          fill.style.background = 'linear-gradient(0deg, #0891b2, #67e8f9)';
+          fill.style.boxShadow = v > 0 ? '0 0 8px rgba(34,211,238,0.6)' : 'none';
+        } else {
+          fill.style.top = '50%'; fill.style.bottom = 'auto'; fill.style.height = `${pct}%`;
+          fill.style.background = 'linear-gradient(180deg, #f59e0b, #fb7185)';
+          fill.style.boxShadow = '0 0 8px rgba(251,113,133,0.5)';
+        }
+        drawEqSpline();
+      };
+      inp.oninput = () => { ensureAudio(); syncOne(); applyAudio(); };
+      inp.ondblclick = () => { inp.value = 0; syncOne(); applyAudio(); };
+
+      wrap.append(rail, fill, inp);
+      col.append(val, wrap, lbl);
+      eq10Grid.appendChild(col);
+      eqInputs.push(inp); eqVals.push(val); eqFills.push({ fill, syncOne });
+    });
+
+    function setEqValues(arr) {
+      arr.forEach((v, i) => { eqInputs[i].value = v; eqFills[i].syncOne(); });
+      applyAudio();
+    }
+
+    // Background Spline Curve for 10-Band EQ
+    const eqBgCanvas = document.getElementById('eqBgCanvas');
+    const eqCtx = eqBgCanvas.getContext('2d');
+    function drawEqSpline() {
+      const r = eqBgCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      eqBgCanvas.width = Math.floor(r.width * devicePixelRatio);
+      eqBgCanvas.height = Math.floor(r.height * devicePixelRatio);
+      const w = eqBgCanvas.width, h = eqBgCanvas.height, mid = h / 2;
+      eqCtx.clearRect(0, 0, w, h);
+      // Grid lines
+      eqCtx.strokeStyle = 'rgba(148,163,184,0.12)'; eqCtx.lineWidth = 1;
+      [0, 0.25, 0.5, 0.75, 1].forEach((p) => {
+        const y = p * h; eqCtx.beginPath(); eqCtx.moveTo(0, y); eqCtx.lineTo(w, y); eqCtx.stroke();
+      });
+      // Spline points
+      const pts = state.eq.map((v, i) => ({ x: ((i + 0.5) / 10) * w, y: mid - (v / 12) * (h * 0.45) }));
+      eqCtx.beginPath(); eqCtx.moveTo(0, mid); eqCtx.lineTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const cx = (pts[i].x + pts[i + 1].x) / 2;
+        eqCtx.bezierCurveTo(cx, pts[i].y, cx, pts[i + 1].y, pts[i + 1].x, pts[i + 1].y);
+      }
+      eqCtx.lineTo(w, mid);
+      const grad = eqCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(34,211,238,0.28)');
+      grad.addColorStop(0.5, 'rgba(34,211,238,0.03)');
+      grad.addColorStop(1, 'rgba(251,113,133,0.22)');
+      eqCtx.fillStyle = grad; eqCtx.fill();
+
+      eqCtx.beginPath(); eqCtx.moveTo(0, pts[0].y);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const cx = (pts[i].x + pts[i + 1].x) / 2;
+        eqCtx.bezierCurveTo(cx, pts[i].y, cx, pts[i + 1].y, pts[i + 1].x, pts[i + 1].y);
+      }
+      eqCtx.lineTo(w, pts[9].y);
+      eqCtx.strokeStyle = state.eqBypass ? 'rgba(148,163,184,0.35)' : 'rgba(103,232,249,0.75)';
+      eqCtx.lineWidth = 2 * devicePixelRatio; eqCtx.stroke();
+    }
+    window.addEventListener('resize', drawEqSpline);
+    setTimeout(drawEqSpline, 50);
+
+    // Build VU columns & GR bar
+    function buildSegs(id, count) {
+      const el = document.getElementById(id);
+      for (let i = 0; i < count; i++) { const d = document.createElement('div'); d.className = 'vu-seg'; el.appendChild(d); }
+    }
+    buildSegs('micVu', 16); buildSegs('mVuL', 20); buildSegs('mVuR', 20);
+    const grBar = document.getElementById('grBar');
+    for (let i = 0; i < 8; i++) { const d = document.createElement('div'); d.className = 'gr-seg'; grBar.appendChild(d); }
+
+    /* =========================================================================
+       EVENT BINDINGS
+    ========================================================================= */
+    const audioEl = document.getElementById('localAudioEl');
+    function loadTrack(idx, play = true) {
+      if (idx < 0 || idx >= playlist.length) return;
+      trackIdx = idx; audioEl.src = playlist[idx].url;
+      document.getElementById('trackName').textContent = playlist[idx].name;
+      document.getElementById('localStrip').classList.add('show');
+      if (play) { ensureAudio(); audioEl.play().catch(() => {}); document.getElementById('btnPlayPause').textContent = '⏸'; setStatus('เล่นไฟล์เครื่อง', 'live'); }
+    }
+    document.getElementById('localFileInput').onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const start = playlist.length;
+      files.forEach((f) => playlist.push({ name: f.name, url: URL.createObjectURL(f) }));
+      loadTrack(start, true);
+      toast(`โหลดไฟล์เพลง ${files.length} รายการเรียบร้อย`);
+    };
+    document.getElementById('btnPlayPause').onclick = () => {
+      if (!playlist.length) return;
+      ensureAudio();
+      if (audioEl.paused) { audioEl.play().catch(() => {}); document.getElementById('btnPlayPause').textContent = '⏸'; setStatus('เล่นไฟล์เครื่อง', 'live'); }
+      else { audioEl.pause(); document.getElementById('btnPlayPause').textContent = '▶'; }
+    };
+    document.getElementById('btnPrev').onclick = () => { if (playlist.length) loadTrack((trackIdx - 1 + playlist.length) % playlist.length, true); };
+    document.getElementById('btnNext').onclick = () => { if (playlist.length) loadTrack((trackIdx + 1) % playlist.length, true); };
+    document.getElementById('btnLoop').onclick = () => {
+      audioEl.loop = !audioEl.loop;
+      document.getElementById('btnLoop').classList.toggle('on-cyan', audioEl.loop);
+    };
+    const seekBar = document.getElementById('seekBar');
+    seekBar.oninput = () => { if (isFinite(audioEl.duration) && audioEl.duration > 0) audioEl.currentTime = (seekBar.value / 100) * audioEl.duration; };
+    audioEl.addEventListener('timeupdate', () => {
+      document.getElementById('curTime').textContent = fmtTime(audioEl.currentTime);
+      if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+        document.getElementById('durTime').textContent = fmtTime(audioEl.duration);
+        seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+      }
+    });
+
+    document.getElementById('btnDemo').onclick = toggleDemo;
+    document.getElementById('btnCapture').onclick = toggleCapture;
+    document.getElementById('btnRec').onclick = toggleRec;
+    document.getElementById('btnStopAll').onclick = () => {
+      stopDemo(); stopCapture(); audioEl.pause(); audioEl.currentTime = 0;
+      document.getElementById('btnPlayPause').textContent = '▶';
+      setStatus('พร้อมใช้งาน'); toast('หยุดเสียงทั้งหมดแล้ว');
+    };
+
+    // OLED Mode Switch
+    document.querySelectorAll('.viz-mode').forEach((b) => {
+      b.onclick = () => {
+        state.vizMode = b.dataset.mode;
+        document.querySelectorAll('.viz-mode').forEach((x) => x.classList.remove('on-cyan'));
+        b.classList.add('on-cyan');
+      };
+    });
+
+    // Bass Boost Sub/Punch switch
+    document.querySelectorAll('.bass-freq').forEach((b) => {
+      b.onclick = () => {
+        ensureAudio(); state.bassFreq = +b.dataset.hz; applyAudio();
+        document.querySelectorAll('.bass-freq').forEach((x) => x.classList.remove('on-amber'));
+        b.classList.add('on-amber');
+      };
+    });
+
+    // Tone Reset & Combined Presets
+    document.getElementById('btnResetTone').onclick = () => {
+      ensureAudio(); state.bassBoost = 0; state.toneBass = 0; state.toneMid = 0; state.toneTreble = 0;
+      kBassBoost.set(0); kToneBass.set(0); kToneMid.set(0); kToneTreble.set(0); applyAudio();
+    };
+    document.querySelectorAll('.tone-preset').forEach((b) => {
+      b.onclick = () => {
+        ensureAudio(); const p = TONE_PRESETS[b.dataset.tp];
+        state.bassBoost = p.bb; state.bassFreq = p.bbF; state.toneBass = p.b; state.toneMid = p.m; state.toneTreble = p.t;
+        kBassBoost.set(p.bb); kToneBass.set(p.b); kToneMid.set(p.m); kToneTreble.set(p.t);
+        document.querySelectorAll('.bass-freq').forEach((x) => x.classList.toggle('on-amber', +x.dataset.hz === p.bbF));
+        document.querySelectorAll('.tone-preset').forEach((x) => x.classList.remove('on-cyan'));
+        b.classList.add('on-cyan');
+        setEqValues(p.eq);
+        toast(`ใช้พรีเซ็ต "${b.textContent}" เรียบร้อย`);
+      };
+    });
+
+    // 10-Band EQ Buttons
+    document.getElementById('btnEqBypass').onclick = () => {
+      ensureAudio(); state.eqBypass = !state.eqBypass;
+      document.getElementById('btnEqBypass').classList.toggle('on-amber', state.eqBypass);
+      document.getElementById('eqLed').className = state.eqBypass ? 'led-dot' : 'led-dot cyan';
+      drawEqSpline(); applyAudio();
+    };
+    document.getElementById('btnEqReset').onclick = () => { ensureAudio(); setEqValues(EQ_PRESETS.flat); };
+    document.querySelectorAll('.eq-preset').forEach((b) => {
+      b.onclick = () => {
+        ensureAudio(); setEqValues(EQ_PRESETS[b.dataset.ep]);
+        document.querySelectorAll('.eq-preset').forEach((x) => x.classList.remove('on-cyan'));
+        b.classList.add('on-cyan');
+      };
+    });
+
+    // Mic Controls
+    document.getElementById('btnMicPower').onclick = toggleMic;
+    document.getElementById('btnLowCut').onclick = () => {
+      ensureAudio(); state.micLowCut = !state.micLowCut;
+      document.getElementById('btnLowCut').classList.toggle('on-emerald', state.micLowCut); applyAudio();
+    };
+    document.getElementById('btnMicMonitor').onclick = () => {
+      ensureAudio(); state.micMonitor = !state.micMonitor; applyAudio();
+      const b = document.getElementById('btnMicMonitor');
+      b.classList.toggle('on-amber', state.micMonitor);
+      b.textContent = `🎧 Monitor (ออกลำโพง): ${state.micMonitor ? 'ON' : 'OFF'}`;
+      if (state.micMonitor) toast('เปิด Monitor แล้ว — กรุณาใส่หูฟังเพื่อป้องกันเสียงหอน', true);
+    };
+    document.querySelectorAll('.vfx-pad').forEach((p) => {
+      p.onclick = () => {
+        ensureAudio(); state.voiceFx = p.dataset.vfx;
+        document.querySelectorAll('.vfx-pad').forEach((x) => x.classList.remove('active'));
+        p.classList.add('active'); applyAudio();
+        toast(`เปลี่ยนโทนเสียงไมค์เป็น "${p.textContent}"`);
+      };
+    });
+
+    // FX Rack Bypass Switches & Room / Tap
+    const bindFxToggle = (btnId, modId, ledId, key, activeModClass, onBtnClass, ledClass) => {
+      document.getElementById(btnId).onclick = () => {
+        ensureAudio(); state[key] = !state[key];
+        document.getElementById(btnId).classList.toggle(onBtnClass, state[key]);
+        document.getElementById(btnId).textContent = state[key] ? 'ON' : 'OFF';
+        document.getElementById(modId).classList.toggle(activeModClass, state[key]);
+        document.getElementById(ledId).className = state[key] ? `led-dot ${ledClass}` : 'led-dot';
+        applyAudio();
+      };
+    };
+    bindFxToggle('btnRevOn', 'fxModRev', 'ledRev', 'revOn', 'active-violet', 'on-violet', 'violet');
+    bindFxToggle('btnDlyOn', 'fxModDly', 'ledDly', 'dlyOn', 'active-cyan', 'on-cyan', 'cyan');
+    bindFxToggle('btnChoOn', 'fxModCho', 'ledCho', 'choOn', 'active-magenta', 'on-magenta', '');
+    bindFxToggle('btnWarmOn', 'fxModWarm', 'ledWarm', 'warmOn', 'active-amber', 'on-amber', 'amber');
+
+    document.querySelectorAll('.room-btn').forEach((b) => {
+      b.onclick = () => {
+        ensureAudio(); state.revRoom = b.dataset.rm;
+        document.querySelectorAll('.room-btn').forEach((x) => x.classList.remove('on-violet'));
+        b.classList.add('on-violet'); rebuildReverbIR();
+      };
+    });
+
+    let lastTap = 0;
+    document.getElementById('btnTap').onclick = () => {
+      ensureAudio();
+      const now = performance.now();
+      const tb = document.getElementById('btnTap');
+      tb.classList.add('flash'); setTimeout(() => tb.classList.remove('flash'), 120);
+      if (lastTap > 0 && now - lastTap < 1400) {
+        state.dlyTime = clamp(Math.round(now - lastTap), 60, 850);
+        kDlyTime.set(state.dlyTime); applyAudio();
+      }
+      lastTap = now;
+    };
+
+    // Master Fader Strip
+    const masterFader = document.getElementById('masterFader');
+    masterFader.oninput = () => { ensureAudio(); state.masterPos = +masterFader.value; applyAudio(); };
+    document.getElementById('btnMasterZero').onclick = () => { ensureAudio(); state.masterPos = 80; masterFader.value = 80; applyAudio(); };
+    document.getElementById('btnMasterMute').onclick = () => {
+      ensureAudio(); state.masterMute = !state.masterMute;
+      document.getElementById('btnMasterMute').classList.toggle('on-red', state.masterMute); applyAudio();
+    };
+    document.getElementById('btnLimiter').onclick = () => {
+      ensureAudio(); state.limiterOn = !state.limiterOn;
+      const b = document.getElementById('btnLimiter');
+      b.classList.toggle('on-emerald', state.limiterOn); b.textContent = state.limiterOn ? 'ON' : 'OFF';
+      applyAudio();
+    };
+
+    /* =========================================================================
+       60FPS OLED GLASS VISUALIZER (SPECTRUM+EQ / WAVE / DUAL SCOPE+VECTORSCOPE)
+    ========================================================================= */
+    const oled = document.getElementById('oledCanvas');
+    const oc = oled.getContext('2d');
+    const freqData = new Uint8Array(1024);
+    const waveL = new Uint8Array(512);
+    const waveR = new Uint8Array(512);
+    const peaks = new Float32Array(72);
+    const eqFreqs = new Float32Array(180);
+    const magTmp = new Float32Array(180), phaseTmp = new Float32Array(180), totalDb = new Float32Array(180);
+    for (let i = 0; i < eqFreqs.length; i++) eqFreqs[i] = 20 * Math.pow(1000, i / (eqFreqs.length - 1));
+
+    const vuState = { L: { v: 0, pk: 0, h: 0 }, R: { v: 0, pk: 0, h: 0 }, M: { v: 0, pk: 0, h: 0 } };
+    let smoothBass = 0;
+
+    function resizeOled() {
+      const r = oled.parentElement.getBoundingClientRect();
+      oled.width = Math.max(200, Math.floor(r.width * devicePixelRatio));
+      oled.height = Math.max(80, Math.floor(r.height * devicePixelRatio));
+    }
+    window.addEventListener('resize', resizeOled);
+    resizeOled();
+
+    function calcRms(an, outBuf) {
+      const d = outBuf || new Uint8Array(an.fftSize);
+      an.getByteTimeDomainData(d);
+      let s = 0, pk = 0;
+      for (let i = 0; i < d.length; i++) {
+        const x = (d[i] - 128) / 128;
+        s += x * x; const ax = Math.abs(x); if (ax > pk) pk = ax;
+      }
+      return { rms: Math.sqrt(s / d.length), peak: pk };
+    }
+
+    function paintVu(id, key, val) {
+      const st = vuState[key];
+      const norm = clamp(val * 2.4, 0, 1);
+      st.v = norm > st.v ? norm : st.v * 0.85;
+      if (st.v >= st.pk) { st.pk = st.v; st.h = 26; }
+      else if (st.h > 0) st.h--;
+      else st.pk *= 0.94;
+      const segs = document.getElementById(id).children;
+      const onN = Math.round(st.v * segs.length);
+      const pkI = Math.min(segs.length - 1, Math.round(st.pk * (segs.length - 1)));
+      for (let i = 0; i < segs.length; i++) {
+        segs[i].className = 'vu-seg';
+        const hi = segs.length >= 18 ? 16 : 13, mid = segs.length >= 18 ? 12 : 10;
+        if (i < onN) segs[i].classList.add(i >= hi ? 'r' : i >= mid ? 'a' : 'g');
+        if (st.pk > 0.06 && i === pkI) segs[i].classList.add('pk');
+      }
+      return st.pk;
+    }
+
+    function drawOledGrid(w, h) {
+      const hzLabels = [20, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 20000];
+      oc.strokeStyle = 'rgba(148,163,184,0.11)'; oc.lineWidth = 1;
+      oc.fillStyle = 'rgba(148,163,184,0.52)'; oc.font = `${9.5 * devicePixelRatio}px "JetBrains Mono", monospace`;
+      // dB horizontal lines
+      [0, -12, -24, -36, -48].forEach((db, i) => {
+        const y = (i / 4) * (h - 20 * devicePixelRatio) + 6 * devicePixelRatio;
+        oc.beginPath(); oc.moveTo(0, y); oc.lineTo(w, y); oc.stroke();
+        oc.fillText(`${db}`, 4 * devicePixelRatio, y + 9 * devicePixelRatio);
+      });
+      // Log frequency vertical lines
+      hzLabels.forEach((hz) => {
+        const x = (Math.log10(hz / 20) / Math.log10(1000)) * w;
+        oc.beginPath(); oc.moveTo(x, 0); oc.lineTo(x, h - 14 * devicePixelRatio); oc.stroke();
+        const txt = hz >= 1000 ? `${hz / 1000}k` : `${hz}`;
+        oc.fillText(txt, clamp(x - 8 * devicePixelRatio, 4, w - 26 * devicePixelRatio), h - 3 * devicePixelRatio);
+      });
+    }
+
+    function drawRealEqCurve(w, h) {
+      if (!ctx || !N.bbFilter) return;
+      totalDb.fill(0);
+      const chain = [N.bbFilter, N.toneBass, N.toneMid, N.toneTreble, ...(state.eqBypass ? [] : N.eq10)];
+      chain.forEach((f) => {
+        f.getFrequencyResponse(eqFreqs, magTmp, phaseTmp);
+        for (let i = 0; i < eqFreqs.length; i++) totalDb[i] += 20 * Math.log10(Math.max(1e-5, magTmp[i]));
+      });
+      const midY = (h - 16 * devicePixelRatio) * 0.5;
+      oc.save();
+      oc.beginPath();
+      for (let i = 0; i < eqFreqs.length; i++) {
+        const x = (i / (eqFreqs.length - 1)) * w;
+        const y = clamp(midY - (totalDb[i] / 24) * (h * 0.42), 4, h - 16 * devicePixelRatio);
+        if (i === 0) oc.moveTo(x, y); else oc.lineTo(x, y);
+      }
+      oc.strokeStyle = '#e0f2fe';
+      oc.lineWidth = 2.2 * devicePixelRatio;
+      oc.shadowColor = '#22d3ee';
+      oc.shadowBlur = 10 * devicePixelRatio;
+      oc.stroke();
+      oc.restore();
+    }
+
+    function frame() {
+      requestAnimationFrame(frame);
+      const w = oled.width, h = oled.height;
+      oc.clearRect(0, 0, w, h);
+
+      if (!ctx || !N.fft) {
+        drawOledGrid(w, h);
+        oc.strokeStyle = 'rgba(34,211,238,0.4)'; oc.lineWidth = 2;
+        oc.beginPath(); oc.moveTo(0, h / 2); oc.lineTo(w, h / 2); oc.stroke();
+        return;
+      }
+
+      // Mic Noise Gate + Meter
+      if (state.micOn && N.micAnalyser) {
+        const mr = calcRms(N.micAnalyser);
+        const db = mr.rms <= 0.0001 ? -90 : 20 * Math.log10(mr.rms);
+        const open = db >= state.gateThr;
+        ramp(N.micGate.gain, open ? 1 : 0.015, open ? 0.01 : 0.07);
+        document.getElementById('gateDot').className = open ? 'led-dot emerald' : 'led-dot';
+        document.getElementById('gateStatus').lastChild.textContent = open ? ' OPEN' : ' CLOSED';
+        paintVu('micVu', 'M', mr.rms);
+        document.getElementById('micPeakTxt').textContent = mr.peak < 0.001 ? '-∞' : `${(20 * Math.log10(mr.peak)).toFixed(0)}`;
+      }
+
+      // Master VU + HUD dBFS + Bass Energy Halo
+      const sL = calcRms(N.vuL, waveL);
+      const sR = calcRms(N.vuR, waveR);
+      const pL = paintVu('mVuL', 'L', sL.rms);
+      const pR = paintVu('mVuR', 'R', sR.rms);
+      const maxPk = Math.max(sL.peak, sR.peak);
+      const avgRms = (sL.rms + sR.rms) * 0.5;
+      document.getElementById('hudPeak').textContent = maxPk < 0.001 ? '-∞ dBFS' : `${(20 * Math.log10(maxPk)).toFixed(1)} dBFS`;
+      document.getElementById('hudRms').textContent = avgRms < 0.001 ? '-∞ dBFS' : `${(20 * Math.log10(avgRms)).toFixed(1)} dBFS`;
+      document.getElementById('clipPill').classList.toggle('hot', Math.max(pL, pR) > 0.94);
+
+      const gr = Math.abs(N.limiter.reduction || 0);
+      document.getElementById('grTxt').textContent = `GR -${gr.toFixed(1)} dB`;
+      const grSegs = document.getElementById('grBar').children;
+      const grOn = Math.round(clamp(gr / 10, 0, 1) * grSegs.length);
+      for (let i = 0; i < grSegs.length; i++) grSegs[i].classList.toggle('on', state.limiterOn && i < grOn);
+
+      N.fft.getByteFrequencyData(freqData);
+      let bs = 0; for (let i = 0; i < 8; i++) bs += freqData[i];
+      const rb = bs / (8 * 255);
+      smoothBass = rb > smoothBass ? rb : smoothBass * 0.86;
+      document.documentElement.style.setProperty('--bass-energy', clamp(smoothBass * (0.9 + state.bassBoost / 12), 0, 1).toFixed(3));
+
+      if (state.vizMode === 'spectrum') {
+        drawOledGrid(w, h);
+        const bars = 72, bw = w / bars, baseY = h - 16 * devicePixelRatio;
+        for (let i = 0; i < bars; i++) {
+          const idx = Math.floor(Math.pow(i / bars, 1.55) * (freqData.length * 0.7));
+          const v = freqData[idx] / 255;
+          const bh = Math.max(2, v * (baseY - 8));
+          if (bh >= peaks[i]) peaks[i] = bh; else peaks[i] = Math.max(2, peaks[i] - 1.3);
+          const g = oc.createLinearGradient(0, baseY, 0, baseY - bh);
+          g.addColorStop(0, '#0891b2');
+          g.addColorStop(0.45, '#14b8a6');
+          g.addColorStop(0.75, '#8b5cf6');
+          g.addColorStop(1, v > 0.78 ? '#f59e0b' : '#e879f9');
+          oc.fillStyle = g;
+          oc.fillRect(i * bw + 1, baseY - bh, Math.max(2, bw - 2.4), bh);
+          oc.fillStyle = 'rgba(255,255,255,0.85)';
+          oc.fillRect(i * bw + 1, baseY - peaks[i] - 2, Math.max(2, bw - 2.4), 2);
+        }
+        drawRealEqCurve(w, h);
+      } else if (state.vizMode === 'wave') {
+        drawOledGrid(w, h);
+        const baseY = h - 16 * devicePixelRatio;
+        const grad = oc.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, 'rgba(34,211,238,0.45)');
+        grad.addColorStop(0.5, 'rgba(139,92,246,0.45)');
+        grad.addColorStop(1, 'rgba(232,121,249,0.45)');
+        oc.beginPath(); oc.moveTo(0, baseY);
+        for (let i = 0; i < 96; i++) {
+          const x = (i / 95) * w;
+          const y = baseY - (freqData[Math.floor(Math.pow(i / 95, 1.5) * 520)] / 255) * (baseY - 12);
+          oc.lineTo(x, y);
+        }
+        oc.lineTo(w, baseY); oc.closePath(); oc.fillStyle = grad; oc.fill();
+        // Overlay neon oscilloscope
+        oc.beginPath(); oc.strokeStyle = '#67e8f9'; oc.lineWidth = 2 * devicePixelRatio;
+        for (let i = 0; i < waveL.length; i++) {
+          const x = (i / (waveL.length - 1)) * w;
+          const y = (h * 0.45) + ((waveL[i] - 128) / 128) * (h * 0.34);
+          if (i === 0) oc.moveTo(x, y); else oc.lineTo(x, y);
+        }
+        oc.stroke();
+      } else {
+        // Dual Oscilloscope (L/R) + Stereo Lissajous Vectorscope
+        const scopeW = w * 0.68;
+        oc.strokeStyle = 'rgba(148,163,184,0.16)'; oc.lineWidth = 1;
+        oc.beginPath(); oc.moveTo(0, h / 2); oc.lineTo(scopeW, h / 2); oc.moveTo(scopeW, 0); oc.lineTo(scopeW, h); oc.stroke();
+        // L channel
+        oc.beginPath(); oc.strokeStyle = '#22d3ee'; oc.lineWidth = 1.8 * devicePixelRatio;
+        for (let i = 0; i < waveL.length; i++) {
+          const x = (i / (waveL.length - 1)) * scopeW;
+          const y = h * 0.35 + ((waveL[i] - 128) / 128) * (h * 0.25);
+          if (i === 0) oc.moveTo(x, y); else oc.lineTo(x, y);
+        }
+        oc.stroke();
+        // R channel
+        oc.beginPath(); oc.strokeStyle = '#e879f9'; oc.lineWidth = 1.8 * devicePixelRatio;
+        for (let i = 0; i < waveR.length; i++) {
+          const x = (i / (waveR.length - 1)) * scopeW;
+          const y = h * 0.65 + ((waveR[i] - 128) / 128) * (h * 0.25);
+          if (i === 0) oc.moveTo(x, y); else oc.lineTo(x, y);
+        }
+        oc.stroke();
+        // Lissajous Vectorscope
+        const vx = scopeW + (w - scopeW) / 2, vy = h / 2, vr = Math.min(w - scopeW, h) * 0.4;
+        oc.strokeStyle = 'rgba(52,211,153,0.22)'; oc.beginPath(); oc.arc(vx, vy, vr, 0, Math.PI * 2); oc.stroke();
+        oc.beginPath(); oc.strokeStyle = '#34d399'; oc.lineWidth = 1.4 * devicePixelRatio;
+        for (let i = 0; i < waveL.length; i += 2) {
+          const L = (waveL[i] - 128) / 128, R = (waveR[i] - 128) / 128;
+          const x = vx + (L - R) * vr * 0.9, y = vy - (L + R) * vr * 0.9;
+          if (i === 0) oc.moveTo(x, y); else oc.lineTo(x, y);
+        }
+        oc.stroke();
+      }
+    }
+    frame();
+  })();
+  </script>
+</body>
+</html>
